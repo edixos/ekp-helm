@@ -1,6 +1,6 @@
 # victoria-metrics-agent
 
-![Version: 0.1.6](https://img.shields.io/badge/Version-0.1.6-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.156.0](https://img.shields.io/badge/AppVersion-v1.156.0-informational?style=flat-square)
+![Version: 0.1.7](https://img.shields.io/badge/Version-0.1.7-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.158.0](https://img.shields.io/badge/AppVersion-v1.158.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://victoriametrics.github.io/helm-charts/ | vmagent(victoria-metrics-agent) | 0.52.0 |
+| https://victoriametrics.github.io/helm-charts/ | vmagent(victoria-metrics-agent) | 0.54.0 |
 
 ## Maintainers
 
@@ -183,6 +183,7 @@ vmagent, packaged for the Edixos Kubernetes Platform. Wraps the upstream Victori
 | vmagent.statefulSet.spec.updateStrategy | object | `{}` | StatefulSet update strategy. Check [here](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/#update-strategies) for details. |
 | vmagent.tolerations | list | `[]` | Node tolerations for server scheduling to nodes with taints. Details are [here](https://kubernetes.io/docs/concepts/configuration/assign-pod-node/) |
 | vmagent.topologySpreadConstraints | list | `[]` | Pod topologySpreadConstraints |
+| vmagent.useLegacyNaming | bool | `true` | Use release-name based resource names and labels. Kept `true` by default for compatibility with existing deployments, changing it recreates workloads. Set to `false` for new deployments to use VictoriaMetrics operator naming (e.g. `vmagent-<release>`) and simplify future migration to operator-managed resources. |
 | vmagent.verticalPodAutoscaler | object | `{"enabled":false}` | Vertical Pod Autoscaler. Requires VPA CRD (`autoscaling.k8s.io/v1`) to be installed in the cluster. Note that VPA should not be used together with HPA on the same resource metrics (CPU/memory). |
 | vmagent.verticalPodAutoscaler.enabled | bool | `false` | Use VPA for vmagent |
 
@@ -211,7 +212,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.6"
+    targetRevision: "0.1.7"
     chart: victoria-metrics-agent
     path: ''
     helm:
