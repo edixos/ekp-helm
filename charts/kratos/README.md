@@ -1,6 +1,6 @@
 # kratos
 
-![Version: 0.1.8](https://img.shields.io/badge/Version-0.1.8-informational?style=flat-square) ![AppVersion: v26.2.0](https://img.shields.io/badge/AppVersion-v26.2.0-informational?style=flat-square)
+![Version: 0.1.9](https://img.shields.io/badge/Version-0.1.9-informational?style=flat-square) ![AppVersion: v26.2.0](https://img.shields.io/badge/AppVersion-v26.2.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://k8s.ory.sh/helm/charts | kratos(kratos) | 0.64.0 |
+| https://k8s.ory.sh/helm/charts | kratos(kratos) | 0.65.0 |
 
 ## Maintainers
 
@@ -71,8 +71,8 @@ A Helm chart for Kubernetes
 | kratos.deployment.automigration.extraEnv | list | `[]` | Array of extra envs to be passed to the initContainer. Kubernetes format is expected. Value is processed with Helm `tpl` - name: FOO   value: BAR |
 | kratos.deployment.automountServiceAccountToken | bool | `false` |  |
 | kratos.deployment.customLivenessProbe | object | `{}` | Configure a custom livenessProbe. This overwrites the default object |
-| kratos.deployment.customReadinessProbe | object | `{}` | Configure a custom readinessProbe. This overwrites the default object |
-| kratos.deployment.customStartupProbe | object | `{}` | Configure a custom startupProbe. This overwrites the default object |
+| kratos.deployment.customReadinessProbe | object | `{}` | Configure a custom readinessProbe. This overwrites the default object. The default probe sends an HTTP GET to kratos.config.serve.admin.port on the pod IP, so it fails when serve.admin.host binds the admin API to 127.0.0.1 (e.g. behind a sidecar). Set this probe in that case. |
+| kratos.deployment.customStartupProbe | object | `{}` | Configure a custom startupProbe. This overwrites the default object. The default probe sends an HTTP GET to kratos.config.serve.admin.port on the pod IP, so it fails when serve.admin.host binds the admin API to 127.0.0.1 (e.g. behind a sidecar). Set this probe in that case. |
 | kratos.deployment.dnsConfig | object | `{}` | Configure pod dnsConfig. |
 | kratos.deployment.extraArgs | list | `[]` | Array of extra arguments to be passed down to the deployment. Kubernetes args format is expected - --foo - --sqa-opt-out |
 | kratos.deployment.extraContainers | string | `""` | If you want to add extra sidecar containers. |
@@ -152,10 +152,12 @@ A Helm chart for Kubernetes
 | kratos.kratos.automigration.customCommand | list | `[]` | Ability to override the entrypoint of the automigration container (e.g. to source dynamic secrets or export environment dynamic variables) |
 | kratos.kratos.automigration.resources | object | `{}` | resource requests and limits for the automigration initcontainer |
 | kratos.kratos.automigration.type | string | `"job"` | Configure the way to execute database migration. Possible values: job, initContainer When set to job, the migration will be executed as a job on release or upgrade. When set to initContainer, the migration will be executed when Kratos pod is created Defaults to job |
+| kratos.kratos.command | list | `["kratos"]` | Ability to override the entrypoint of the kratos container (e.g. to wrap the process for file-based log shipping, or source dynamic secrets) |
 | kratos.kratos.config.courier.smtp | object | `{}` |  |
 | kratos.kratos.config.secrets | object | `{}` |  |
 | kratos.kratos.config.serve.admin.port | int | `4434` |  |
 | kratos.kratos.config.serve.public.port | int | `4433` |  |
+| kratos.kratos.customArgs | list | `[]` | Ability to override arguments of the entrypoint. Can be used independently of command. When set, replaces the default serve args (deployment.extraArgs is then ignored). |
 | kratos.kratos.customMigrations.jobs.example-job.customArgs[0] | string | `"migrate"` |  |
 | kratos.kratos.customMigrations.jobs.example-job.customArgs[1] | string | `"sql"` |  |
 | kratos.kratos.customMigrations.jobs.example-job.customArgs[2] | string | `"-e"` |  |
@@ -199,6 +201,7 @@ A Helm chart for Kubernetes
 | kratos.service.admin.name | string | `"http"` | The service port name. Useful to set a custom service port name if it must follow a scheme (e.g. Istio) |
 | kratos.service.admin.nodePort | string | `""` |  |
 | kratos.service.admin.port | int | `80` |  |
+| kratos.service.admin.targetPort | string | `"http-admin"` | The pod port the Service forwards to, as a port name or number. Set it to a port declared by a container in deployment.extraContainers to put a sidecar (e.g. an authenticating proxy) in front of this API. The admin ServiceMonitor then scrapes metricsPath through that sidecar too. |
 | kratos.service.admin.type | string | `"ClusterIP"` |  |
 | kratos.service.courier.annotations | object | `{}` | Provide custom annotations. |
 | kratos.service.courier.containerPort | int | `4434` | Container Port |
@@ -217,6 +220,7 @@ A Helm chart for Kubernetes
 | kratos.service.public.name | string | `"http"` | The service port name. Useful to set a custom service port name if it must follow a scheme (e.g. Istio) |
 | kratos.service.public.nodePort | string | `""` |  |
 | kratos.service.public.port | int | `80` |  |
+| kratos.service.public.targetPort | string | `"http-public"` | The pod port the Service forwards to, as a port name or number. Set it to a port declared by a container in deployment.extraContainers to put a sidecar (e.g. an authenticating proxy) in front of this API. |
 | kratos.service.public.type | string | `"ClusterIP"` |  |
 | kratos.serviceMonitor.enabled | bool | `false` | switch to true to enable creating the ServiceMonitor |
 | kratos.serviceMonitor.labels | object | `{}` | Provide additional labels to the ServiceMonitor ressource metadata |
@@ -229,6 +233,8 @@ A Helm chart for Kubernetes
 | kratos.serviceMonitor.tlsConfig | object | `{}` | TLS configuration to use when scraping the endpoint |
 | kratos.statefulSet.affinity | object | `{}` | Configure node affinity |
 | kratos.statefulSet.annotations | object | `{}` |  |
+| kratos.statefulSet.customArgs | list | `[]` | Ability to override arguments of the courier entrypoint. Can be used independently of customCommand. When set, replaces the default courier watch args (statefulSet.extraArgs is then ignored). |
+| kratos.statefulSet.customCommand | list | `[]` | Ability to override the entrypoint of the courier container (e.g. to wrap the process for file-based log shipping) |
 | kratos.statefulSet.dnsConfig | object | `{}` | Configure pod dnsConfig. |
 | kratos.statefulSet.extraArgs | list | `[]` | Array of extra arguments to be passed down to the StatefulSet. Kubernetes args format is expected |
 | kratos.statefulSet.extraContainers | string | `""` | If you want to add extra sidecar containers. |
@@ -260,7 +266,7 @@ A Helm chart for Kubernetes
 | kratos.test.busybox | object | `{"registry":"docker.io","repository":"busybox","tag":"stable"}` | use a busybox image from another repository |
 | kratos.watcher.automountServiceAccountToken | bool | `true` |  |
 | kratos.watcher.enabled | bool | `false` |  |
-| kratos.watcher.image | string | `"oryd/k8s-toolbox:v0.0.10"` |  |
+| kratos.watcher.image | string | `"oryd/k8s-toolbox:v0.0.11"` |  |
 | kratos.watcher.mountFile | string | `""` | Path to mounted file, which wil be monitored for changes. eg: /etc/secrets/my-secret/foo |
 | kratos.watcher.podMetadata | object | `{"annotations":{},"labels":{}}` | Specify pod metadata, this metadata is added directly to the pod, and not higher objects |
 | kratos.watcher.podMetadata.annotations | object | `{}` | Extra pod level annotations |
@@ -300,7 +306,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.8"
+    targetRevision: "0.1.9"
     chart: kratos
     path: ''
     helm:
