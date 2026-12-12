@@ -30,6 +30,45 @@ host kernel modules (block-kernel-module-load).
 {{- end }}
 {{- end }}
 {{- end }}
+{{- /*
+With a podSelector, the same policies are installed once, cluster-wide, and
+select the session pods by label, instead of being published as a catalog that
+klastro-controller copies into every session namespace. Tetragon's policy
+filter holds at most 128 policies per agent, so a copy per namespace runs out
+after a dozen sessions, and a TracingPolicy cannot select pods by namespace
+label: the label has to be set on the pods themselves, at admission.
+
+policy-mode is set the way klastro-controller sets it on the namespaced copies,
+so an enforcing action can never run from an observation bundle.
+*/}}
+{{- with .Values.tracingPolicies.sessionPolicies.podSelector }}
+{{- $podSelector := . }}
+{{- range $policy := $policies }}
+{{- $spec := deepCopy $policy.spec }}
+{{- $options := list }}
+{{- range $option := (get $spec "options" | default list) }}
+{{- if ne $option.name "policy-mode" }}
+{{- $options = append $options $option }}
+{{- end }}
+{{- end }}
+{{- $options = append $options (dict "name" "policy-mode" "value" (ternary "enforce" "monitor" (eq $policy.mode "enforcement"))) }}
+{{- $_ := set $spec "options" $options }}
+{{- $_ := set $spec "podSelector" $podSelector }}
+---
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: {{ $policy.name }}
+  labels:
+    {{- include "tetragon.labels" $ | nindent 4 }}
+    tetragon.edixos.com/mode: {{ $policy.mode }}
+  {{- with include "tetragon.tracingPolicyAnnotations" $ }}
+  {{- . | nindent 2 }}
+  {{- end }}
+spec:
+{{ toYaml $spec | indent 2 }}
+{{- end }}
+{{- else }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -39,4 +78,5 @@ metadata:
     {{- include "tetragon.labels" . | nindent 4 }}
 data:
   policies.json: {{ $policies | toJson | quote }}
+{{- end }}
 {{- end }}
