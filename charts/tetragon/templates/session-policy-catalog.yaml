@@ -51,7 +51,7 @@ report-only.
 {{- $spec := $raw | fromYaml }}
 {{- $policyMode := $mode }}
 {{- if and (eq $mode "observation") $byDefault.enabled (not (has $name $byDefault.monitorOnly)) }}
-{{- $spec = include "tetragon.enforcingSpec" $spec | fromYaml }}
+{{- $spec = include "tetragon.enforcingSpec" (dict "spec" $spec "syscallOverride" $byDefault.syscallOverride) | fromYaml }}
 {{- $policyMode = "enforcement" }}
 {{- end }}
 {{- $policies = append $policies (dict "name" $name "mode" $policyMode "spec" $spec) }}

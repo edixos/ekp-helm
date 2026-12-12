@@ -58,18 +58,23 @@ is up.
 The enforcing form of an observation policy spec, as YAML.
 
 Every selector stops only reporting (Post) and SIGKILLs the process instead.
-Where the kernel lets the hook's return value be replaced — syscall kprobes
-(`syscall` defaults to true) and BPF LSM hooks — the call first fails with
-EPERM, so the operation never completes. A SIGKILL alone is only delivered on
-the way back to user space, after the hooked call has run: on a plain kernel
-function kprobe the process dies but the operation it asked for still happened.
-A hook without selectors gets one that matches everything.
+On BPF LSM hooks the call first fails with EPERM, so the operation never
+completes. Syscall kprobes (`syscall` defaults to true) get the same Override
+only with syscallOverride: it needs the kernel's bpf_override_return helper
+(CONFIG_BPF_KPROBE_OVERRIDE), and Tetragon refuses to load the whole policy
+without it. A SIGKILL alone is only delivered on the way back to user space,
+after the hooked call has run: the process dies, but the operation it asked
+for may still have happened. A hook without selectors gets one that matches
+everything.
+
+Takes a dict: spec, syscallOverride.
 */}}
 {{- define "tetragon.enforcingSpec" -}}
-{{- $spec := deepCopy . }}
+{{- $spec := deepCopy .spec }}
+{{- $syscallOverride := .syscallOverride }}
 {{- range $section := list "kprobes" "tracepoints" "uprobes" "lsmhooks" }}
 {{- range $hook := (get $spec $section | default list) }}
-{{- $overridable := or (eq $section "lsmhooks") (and (eq $section "kprobes") (ne (toString (get $hook "syscall")) "false")) }}
+{{- $overridable := or (eq $section "lsmhooks") (and $syscallOverride (eq $section "kprobes") (ne (toString (get $hook "syscall")) "false")) }}
 {{- $selectors := get $hook "selectors" | default (list dict) }}
 {{- range $selector := $selectors }}
 {{- $actions := list }}
