@@ -17,16 +17,44 @@ host kernel modules (block-kernel-module-load).
 {{- end }}
 {{- end }}
 {{- $policies := list }}
+{{- /*
+"*" in a bundle's policy list selects every policy shipped in that bundle, so
+a policy added to the chart later is installed without a values change.
+
+With enforceByDefault, an observation policy that is not listed in
+monitorOnly is installed in enforcing form (tetragon.enforcingSpec): a policy
+added to the chart later therefore blocks unless it is explicitly kept
+report-only.
+*/}}
+{{- $byDefault := .Values.tracingPolicies.sessionPolicies.enforceByDefault }}
+{{- range $name := $byDefault.monitorOnly }}
+{{- if not ($.Files.Get (printf "resources/tracing-policies/observation/%s.yaml" $name)) }}
+{{- fail (printf "enforceByDefault.monitorOnly: %s is not a bundled observation policy; a misspelt name would leave the intended policy enforcing" $name) }}
+{{- end }}
+{{- end }}
 {{- range $mode := list "observation" "enforcement" }}
 {{- $bundle := index $.Values.tracingPolicies $mode }}
 {{- if $bundle.enabled }}
-{{- range $name := $bundle.policies }}
+{{- $names := $bundle.policies }}
+{{- if has "*" $names }}
+{{- $names = list }}
+{{- range $path, $_ := $.Files.Glob (printf "resources/tracing-policies/%s/*.yaml" $mode) }}
+{{- $names = append $names (base $path | trimSuffix ".yaml") }}
+{{- end }}
+{{- end }}
+{{- range $name := $names }}
 {{- $path := printf "resources/tracing-policies/%s/%s.yaml" $mode $name }}
 {{- $raw := $.Files.Get $path }}
 {{- if not $raw }}
 {{- fail (printf "%s is not a bundled %s policy" $name $mode) }}
 {{- end }}
-{{- $policies = append $policies (dict "name" $name "mode" $mode "spec" ($raw | fromYaml)) }}
+{{- $spec := $raw | fromYaml }}
+{{- $policyMode := $mode }}
+{{- if and (eq $mode "observation") $byDefault.enabled (not (has $name $byDefault.monitorOnly)) }}
+{{- $spec = include "tetragon.enforcingSpec" $spec | fromYaml }}
+{{- $policyMode = "enforcement" }}
+{{- end }}
+{{- $policies = append $policies (dict "name" $name "mode" $policyMode "spec" $spec) }}
 {{- end }}
 {{- end }}
 {{- end }}

@@ -1,6 +1,7 @@
 {{- if and .Values.victoriaMetrics.enabled .Values.victoriaMetrics.rules.enabled }}
 {{- $root := . }}
 {{- range $path, $bytes := .Files.Glob "resources/prometheus-rules/*.yaml" }}
+{{- if not (has (base $path | trimSuffix ".yaml") $root.Values.victoriaMetrics.rules.exclude) }}
 ---
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
@@ -12,5 +13,6 @@ metadata:
     role: alert-rules
 spec:
 {{ $root.Files.Get $path | indent 2 }}
+{{- end }}
 {{- end }}
 {{- end }}
