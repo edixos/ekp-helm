@@ -44,6 +44,9 @@ victoriaMetrics:
   rules:
     # -- Render the bundled alert groups as VMRules
     enabled: true
+    # -- Bundled rule files (resources/prometheus-rules, without the
+    # extension) to leave out, e.g. when the events are alerted on elsewhere
+    exclude: []
 
 # TracingPolicy bundles shipped with this chart, on top of the process
 # lifecycle visibility (exec/exit) Tetragon reports without any policy.
@@ -70,6 +73,15 @@ tracingPolicies:
     # catalog. Something else must label every session pod (an admission
     # policy): an unlabelled pod is not watched. Empty publishes the catalog
     podSelector: {}
+    # -- Install every observation policy in enforcing form (SIGKILL, and
+    # EPERM first where the hook allows it), except the ones listed in
+    # monitorOnly. Combined with `observation.policies: ["*"]`, a policy
+    # added to the chart later blocks by default
+    enforceByDefault:
+      enabled: false
+      # -- Observation policies that stay report-only when enforceByDefault
+      # is on, because a legitimate session triggers them
+      monitorOnly: []
   observation:
     # -- Install the bundled observation policies. They carry no enforcing
     # action, they only make the matching kernel events show up in the Tetragon

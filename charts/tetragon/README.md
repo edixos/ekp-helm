@@ -1,6 +1,6 @@
 # tetragon
 
-![Version: 0.1.9](https://img.shields.io/badge/Version-0.1.9-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.8.0](https://img.shields.io/badge/AppVersion-1.8.0-informational?style=flat-square)
+![Version: 0.1.10](https://img.shields.io/badge/Version-0.1.10-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.8.0](https://img.shields.io/badge/AppVersion-1.8.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -246,9 +246,12 @@ Tetragon runtime security packaged for the Edixos Kubernetes Platform. Wraps the
 | tracingPolicies.observation.policies | list | `["sensitive-file-access","process-credential-changes","host-escape-attempts","serviceaccount-token-access","kernel-module-load","dangerous-capabilities","process-injection","crypto-miner-execution"]` | Bundled observation policies to install, by file name (without the extension) in `resources/tracing-policies/observation`. Installed cluster-wide as TracingPolicy resources, or published in the session catalog |
 | tracingPolicies.sessionPolicies.catalogName | string | `"klastro-session-tracing-policies"` |  |
 | tracingPolicies.sessionPolicies.enabled | bool | `false` | Publish the selected bundles as a ConfigMap for klastro-controller. Replaces all chart-owned policies with per-session namespaced policies. Enforcement, when explicitly enabled below, applies to every session. Only block-host-escape and block-crypto-miner-execution are accepted there; the other blocking bundles fail rendering in this mode. |
+| tracingPolicies.sessionPolicies.enforceByDefault | object | `{"enabled":false,"monitorOnly":[]}` | Install every observation policy in enforcing form (SIGKILL, and EPERM first where the hook allows it), except the ones listed in monitorOnly. Combined with `observation.policies: ["*"]`, a policy added to the chart later blocks by default |
+| tracingPolicies.sessionPolicies.enforceByDefault.monitorOnly | list | `[]` | Observation policies that stay report-only when enforceByDefault is on, because a legitimate session triggers them |
 | tracingPolicies.sessionPolicies.podSelector | object | `{}` | Install the selected bundles once, as cluster-wide TracingPolicies that select session pods with this label selector, instead of publishing the catalog. Something else must label every session pod (an admission policy): an unlabelled pod is not watched. Empty publishes the catalog |
 | victoriaMetrics.enabled | bool | `false` | Render VMServiceScrape and VMRule resources instead of Prometheus Operator resources |
 | victoriaMetrics.rules.enabled | bool | `true` | Render the bundled alert groups as VMRules |
+| victoriaMetrics.rules.exclude | list | `[]` | Bundled rule files (resources/prometheus-rules, without the extension) to leave out, e.g. when the events are alerted on elsewhere |
 | victoriaMetrics.serviceScrapes.enabled | bool | `true` | Scrape both the Tetragon agent and its operator |
 | victoriaMetrics.serviceScrapes.interval | string | `"30s"` | Interval used for both metrics endpoints |
 
@@ -434,7 +437,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.9"
+    targetRevision: "0.1.10"
     chart: tetragon
     path: ''
     helm:
