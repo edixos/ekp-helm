@@ -82,6 +82,10 @@ tracingPolicies:
       # -- Observation policies that stay report-only when enforceByDefault
       # is on, because a legitimate session triggers them
       monitorOnly: []
+      # -- Also fail syscall kprobes with EPERM before the SIGKILL. Needs the
+      # kernel's bpf_override_return helper (CONFIG_BPF_KPROBE_OVERRIDE);
+      # without it Tetragon refuses to load the policy. Talos kernels lack it
+      syscallOverride: false
   observation:
     # -- Install the bundled observation policies. They carry no enforcing
     # action, they only make the matching kernel events show up in the Tetragon
