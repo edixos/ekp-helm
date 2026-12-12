@@ -5728,6 +5728,34 @@ entries:
   tetragon:
   - apiVersion: v2
     appVersion: 1.8.0
+    created: "2026-12-12T12:29:28.980872548Z"
+    dependencies:
+    - condition: tetragon.enabled
+      name: tetragon
+      repository: https://helm.cilium.io/
+      version: 1.8.0
+    description: 'Tetragon runtime security packaged for the Edixos Kubernetes Platform.
+      Wraps the upstream Cilium Tetragon chart, which deploys the eBPF agent DaemonSet
+      and the operator that owns the TracingPolicy CRDs, and adds the EKP extensions:
+      file-backed TracingPolicy bundles split into observation and enforcement, Prometheus
+      or VictoriaMetrics alerting rules and a Grafana dashboard. The baseline is observation-only;
+      enforcement is opt-in per policy and per namespace. All upstream settings are
+      available under the tetragon values key.'
+    digest: cb542a603c67641afa415deb0d9e8117e885cd420d587cc5fc5bb01454935a17
+    maintainers:
+    - email: hamzatalbi831@gmail.com
+      name: hamzatalbi
+      url: https://github.com/TalbiHamza
+    name: tetragon
+    sources:
+    - https://github.com/cilium/tetragon
+    - https://github.com/cilium/tetragon/tree/main/install/kubernetes/tetragon
+    type: application
+    urls:
+    - tetragon-0.1.8.tgz
+    version: 0.1.8
+  - apiVersion: v2
+    appVersion: 1.8.0
     created: "2026-11-12T09:10:52.318198868Z"
     dependencies:
     - condition: tetragon.enabled
@@ -7256,4 +7284,4 @@ entries:
     urls:
     - zammad-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-20T08:20:04.63586723Z"
+generated: "2026-12-12T12:29:28.981222587Z"
