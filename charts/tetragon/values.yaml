@@ -65,6 +65,11 @@ tracingPolicies:
     # there; the other blocking bundles fail rendering in this mode.
     enabled: false
     catalogName: klastro-session-tracing-policies
+    # -- Install the selected bundles once, as cluster-wide TracingPolicies that
+    # select session pods with this label selector, instead of publishing the
+    # catalog. Something else must label every session pod (an admission
+    # policy): an unlabelled pod is not watched. Empty publishes the catalog
+    podSelector: {}
   observation:
     # -- Install the bundled observation policies. They carry no enforcing
     # action, they only make the matching kernel events show up in the Tetragon
