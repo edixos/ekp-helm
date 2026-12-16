@@ -31,6 +31,7 @@ class HelmChartUpdater:
         self.chart_updates = []
         self.repo_cache = {}
         self.version_cache = {}
+        self.values_report = []
         self.branch_name = f"chore/bump-helm-deps-{datetime.now().strftime('%Y-%m-%d')}"
         logger.info(f"Running with: dry_run={dry_run}, skip_pr={skip_pr}, update_values={update_values}, target_chart={target_chart}")
     
@@ -262,6 +263,142 @@ class HelmChartUpdater:
 
     # STEP 6: Update values.yaml with upstream defaults
     @staticmethod
+    def _split_keys(block_lines, indentation):
+        """Split mapping lines whose keys sit at `indentation` into {key: text lines}, the key order and
+        the trailing comment lines. Each key keeps the comments directly above it."""
+        key_re = re.compile(r'^ {%d}(?!-(\s|$))([^\s#][^:]*):(\s|$)' % indentation)
+        segments, order, current, pending = {}, [], None, []
+        for line in block_lines:
+            match = key_re.match(line)
+            if match:
+                current = match.group(2).strip().strip('"\'')
+                segments[current] = pending + [line]
+                order.append(current)
+                pending = []
+            elif not line.strip() or line.strip().startswith('#'):
+                if pending or (line.strip() and len(line) - len(line.lstrip()) == indentation):
+                    pending.append(line)
+                elif current is not None:
+                    segments[current].append(line)
+            elif current is not None:
+                # A value line after comments at key level still belongs to the current key.
+                segments[current].extend(pending + [line])
+                pending = []
+        return segments, order, pending
+
+    @staticmethod
+    def _shift(lines, from_indent, to_indent):
+        """Re-indent lines so that `from_indent` becomes `to_indent`."""
+        delta = to_indent - from_indent
+        shifted = []
+        for line in lines:
+            if not line.strip():
+                shifted.append(line)
+            elif delta >= 0:
+                shifted.append(' ' * delta + line)
+            else:
+                spaces = len(line) - len(line.lstrip(' '))
+                shifted.append(line[min(spaces, -delta):])
+        return shifted
+
+    @staticmethod
+    def _header_and_body(segment, indentation):
+        """Split a key's lines into its header (comments and the key line) and its body."""
+        key_re = re.compile(r'^ {%d}(?!-(\s|$))[^\s#][^:]*:' % indentation)
+        i = next(i for i, line in enumerate(segment) if key_re.match(line))
+        return segment[:i + 1], segment[i + 1:]
+
+    @staticmethod
+    def _child_indent(body):
+        """Indentation of a block mapping's keys, or None if the body holds no key."""
+        for line in body:
+            if line.strip() and not line.strip().startswith('#'):
+                return len(line) - len(line.lstrip())
+        return None
+
+    def _merge_mapping(self, cur_lines, cur_ind, new_lines, new_ind, prev_lines, prev_ind,
+                       cur, new, prev, out_ind, path, report):
+        """Merge one mapping level of values.yaml, as text so that comments survive.
+
+        For each key upstream defines now:
+        - the wrapper value equals the previous upstream default: take the new upstream value;
+        - it differs and both sides are mappings: merge one level down;
+        - it differs otherwise: keep the wrapper value, which is a deliberate override.
+        Keys upstream never defined are wrapper additions and are kept. Keys upstream defined
+        before but removed now are dropped; an override among them is reported.
+        Returns None when the text and the parsed values do not line up, so that the caller
+        falls back to keeping the whole wrapper segment.
+        """
+        cur_seg, cur_order, _ = self._split_keys(cur_lines, cur_ind)
+        new_seg, new_order, new_tail = self._split_keys(new_lines, new_ind)
+        prev_seg = self._split_keys(prev_lines, prev_ind)[0] if prev_lines is not None else {}
+        if set(cur_order) != {str(k) for k in cur} or set(new_order) != {str(k) for k in new}:
+            return None
+        cur = {str(k): v for k, v in cur.items()}
+        new = {str(k): v for k, v in new.items()}
+        prev = {str(k): v for k, v in prev.items()}
+
+        out = []
+        for key in new_order:
+            dotted = f"{path}.{key}"
+            if key not in cur or cur[key] == prev.get(key):
+                out.extend(self._shift(new_seg[key], new_ind, out_ind))
+                continue
+            merged = None
+            if (isinstance(cur[key], dict) and cur[key] and isinstance(new[key], dict) and new[key]
+                    and isinstance(prev.get(key, {}), dict)):
+                merged = self._merge_child(key, cur_seg, cur_ind, new_seg, new_ind, prev_seg, prev_ind,
+                                           cur, new, prev, out_ind, dotted, report)
+            if merged is None:
+                logger.info(f"Keeping {dotted} in values.yaml (overrides the upstream default)")
+                report['kept'].append(dotted)
+                merged = self._shift(cur_seg[key], cur_ind, out_ind)
+            out.extend(merged)
+        out.extend(self._shift(new_tail, new_ind, out_ind))
+        for key in cur_order:
+            if key in new:
+                continue
+            dotted = f"{path}.{key}"
+            if key in prev:
+                if cur[key] != prev[key]:
+                    logger.warning(f"Dropping {dotted} from values.yaml: upstream removed it, the wrapper had overridden it")
+                    report['dropped'].append(dotted)
+                else:
+                    logger.info(f"Dropping {dotted} from values.yaml (removed upstream)")
+                continue
+            logger.info(f"Keeping {dotted} in values.yaml (not an upstream value)")
+            if out and out[-1].strip() and out_ind == 2:
+                out.append('\n')
+            out.extend(self._shift(cur_seg[key], cur_ind, out_ind))
+        return out
+
+    def _merge_child(self, key, cur_seg, cur_ind, new_seg, new_ind, prev_seg, prev_ind,
+                     cur, new, prev, out_ind, dotted, report):
+        """Merge the mapping under `key` one level down, or None if it is not block-style on both sides."""
+        cur_head, cur_body = self._header_and_body(cur_seg[key], cur_ind)
+        new_head, new_body = self._header_and_body(new_seg[key], new_ind)
+        cur_child, new_child = self._child_indent(cur_body), self._child_indent(new_body)
+        if cur_child is None or new_child is None or cur_child <= cur_ind or new_child <= new_ind:
+            return None
+        prev_body, prev_child, prev_head = None, None, None
+        if key in prev_seg:
+            prev_head, prev_body = self._header_and_body(prev_seg[key], prev_ind)
+            prev_child = self._child_indent(prev_body)
+            if prev_child is None:
+                prev_body = None
+        merged = self._merge_mapping(cur_body, cur_child, new_body, new_child, prev_body, prev_child,
+                                     cur[key], new[key], prev.get(key) or {}, out_ind + 2, dotted, report)
+        if merged is None:
+            return None
+        # Comments above the key: the wrapper's when it wrote a line of its own there, else the new
+        # upstream ones (a wrapper header that only lacks upstream lines is not a deliberate change).
+        strip = lambda head: [line.strip() for line in head if line.strip()]
+        upstream_head = set(strip(prev_head or []))
+        use_cur = any(line not in upstream_head for line in strip(cur_head))
+        head, head_ind = (cur_head, cur_ind) if use_cur else (new_head, new_ind)
+        return self._shift(head, head_ind, out_ind) + merged
+
+    @staticmethod
     def _split_top_level_keys(block_lines, indentation):
         """Split an alias block into {key: text lines} (each key keeps its leading comments), the key order, and trailing comment lines."""
         key_re = re.compile(r'^ {%d}(?!-(\s|$))([^\s#][^:]*):' % indentation)
@@ -282,17 +419,41 @@ class HelmChartUpdater:
                     segments[current].append(line)
         return segments, order, pending
 
+    def _merge_top_level(self, block_lines, indentation, upstream_lines, current_values, previous_defaults, alias):
+        """Fallback when the values cannot be compared setting by setting: whole top-level keys
+        under the alias are kept when they differ from the previous upstream default."""
+        current, order, _ = self._split_top_level_keys(block_lines, indentation)
+        upstream, upstream_order, upstream_tail = self._split_top_level_keys(upstream_lines, 2)
+        reindent = lambda seg: [f"  {line[indentation:]}" if line.strip() else line for line in seg]
+        block = []
+        for key in upstream_order:
+            overridden = (previous_defaults is not None and key in current_values
+                          and current_values[key] != previous_defaults.get(key))
+            if overridden:
+                logger.info(f"Keeping {alias}.{key} in values.yaml (overrides the upstream default)")
+                block.extend(reindent(current[key]))
+            else:
+                block.extend(upstream[key])
+        block.extend(upstream_tail)
+        for key in order:
+            if key not in upstream:
+                logger.info(f"Keeping {alias}.{key} in values.yaml (not an upstream value)")
+                if block and block[-1].strip():
+                    block.append('\n')
+                block.extend(reindent(current[key]))
+        return block
+
     def _update_dependency_values(self, chart_path, updated_deps):
         """Refresh each dependency's block in values.yaml with the new upstream defaults.
 
         An explicit `<alias>: {}` is left alone: the chart chose not to mirror upstream defaults.
-        Top-level keys under the alias are kept as they are when:
-        - upstream does not define them (wrapper-specific settings such as an HTTPRoute or
-          ExternalSecrets): they are carried over after the upstream defaults;
-        - their value differs from the previous upstream version's default (a deliberate override,
-          such as a value upstream made required): they replace the new upstream default.
+        Otherwise every value is compared with the previous upstream version's default, down to
+        single settings (see _merge_mapping): values the wrapper changed are kept with their
+        comments, everything else follows upstream, values only the wrapper defines are kept and
+        values upstream removed are dropped.
         """
         values_path = os.path.join(chart_path, 'values.yaml')
+        chart_name = os.path.basename(os.path.normpath(chart_path))
         if not os.path.exists(values_path):
             with open(values_path, 'w') as f:
                 f.write("# Default values\n")
@@ -309,14 +470,9 @@ class HelmChartUpdater:
                     logger.info(f"Keeping '{alias}: {{}}' in values.yaml as is (chart does not mirror upstream defaults)")
                     continue
 
-                formatted_values = self._get_upstream_values(dep)
-                if not formatted_values:
+                upstream_lines = self._upstream_block_lines(dep, dep['version'])
+                if not upstream_lines:
                     continue
-                formatted_values = "\n".join(
-                    line for line in formatted_values.splitlines()
-                    if line.strip() not in ("---", "...")
-                )
-                upstream_lines = [f"{line}\n" for line in formatted_values.split('\n')]
 
                 if alias_line_index < 0:
                     new_content = list(lines)
@@ -344,27 +500,36 @@ class HelmChartUpdater:
 
                     block = upstream_lines
                     if indentation is not None:
-                        current, order, _ = self._split_top_level_keys(lines[alias_line_index + 1:end_index], indentation)
-                        upstream, upstream_order, upstream_tail = self._split_top_level_keys(upstream_lines, 2)
-                        reindent = lambda seg: [f"  {line[indentation:]}" if line.strip() else line for line in seg]
                         current_values = self._load_alias_values(lines, alias)
-                        previous_defaults = self._load_upstream_defaults(dep, dep.get('from_version'))
-                        block = []
-                        for key in upstream_order:
-                            overridden = (previous_defaults is not None and key in current_values
-                                          and current_values[key] != previous_defaults.get(key))
-                            if overridden:
-                                logger.info(f"Keeping {alias}.{key} in values.yaml (overrides the upstream default)")
-                                block.extend(reindent(current[key]))
+                        prev_lines = self._upstream_block_lines(dep, dep.get('from_version'))
+                        previous_defaults = self._parse_block(prev_lines) if prev_lines else None
+                        new_defaults = self._parse_block(upstream_lines)
+                        report = {'kept': [], 'dropped': []}
+                        merged = None
+                        if previous_defaults is not None and new_defaults is not None:
+                            merged = self._merge_mapping(lines[alias_line_index + 1:end_index], indentation,
+                                                         upstream_lines, 2, prev_lines, 2,
+                                                         current_values, new_defaults, previous_defaults,
+                                                         2, alias, report)
+                        if merged is None:
+                            if previous_defaults is None:
+                                reason = "the previous upstream defaults could not be read"
+                            elif new_defaults is None:
+                                reason = "the new upstream defaults could not be parsed"
                             else:
-                                block.extend(upstream[key])
-                        block.extend(upstream_tail)
-                        for key in order:
-                            if key not in upstream:
-                                logger.info(f"Keeping {alias}.{key} in values.yaml (not an upstream value)")
-                                if block and block[-1].strip():
-                                    block.append('\n')
-                                block.extend(reindent(current[key]))
+                                reason = "its text and parsed values do not line up"
+                            logger.warning(f"Comparing {alias} setting by setting failed ({reason}); "
+                                           f"falling back to whole top-level keys")
+                            block = self._merge_top_level(lines[alias_line_index + 1:end_index], indentation,
+                                                          upstream_lines, current_values, previous_defaults, alias)
+                            self.values_report.append({'chart': chart_name, 'alias': alias, 'kept': [],
+                                                       'dropped': [], 'fallback': reason})
+                        else:
+                            block = merged
+                            self.values_report.append({'chart': chart_name, 'alias': alias, **report})
+                        # The blank lines that separated the block from the next key are kept outside it.
+                        while block and not block[-1].strip():
+                            block.pop()
                     new_content = lines[:alias_line_index] + [f"{alias}:\n"] + block + lines[end_index:]
 
                 with open(values_path, 'w') as f:
@@ -385,21 +550,25 @@ class HelmChartUpdater:
             logger.warning(f"Could not parse values.yaml to find overrides of {alias}: {e}")
             return {}
 
-    def _load_upstream_defaults(self, dep, version):
-        """Parsed upstream default values of a dependency at a given version, or None."""
+    def _upstream_block_lines(self, dep, version):
+        """Upstream default values of a dependency at a version, as lines indented under the alias."""
         if not version:
             return None
         text = self._get_upstream_values({**dep, 'version': version})
         if not text:
             return None
+        text = "\n".join(line for line in text.splitlines() if line.strip() not in ("---", "..."))
+        return [f"{line}\n" for line in text.split('\n')]
+
+    @staticmethod
+    def _parse_block(block_lines):
+        """Parse lines indented under an alias into a dict, or None."""
         try:
-            # run_command strips the final newline; restore it so a trailing block scalar parses
-            # the same as it does in values.yaml.
-            data = YAML(typ='safe').load('\n'.join(line[2:] if line.startswith('  ') else line
-                                                     for line in text.split('\n')) + '\n') or {}
+            data = YAML(typ='safe').load(''.join(line[2:] if line.startswith('  ') else line
+                                                 for line in block_lines)) or {}
             return data if isinstance(data, dict) else None
         except Exception as e:
-            logger.warning(f"Could not parse upstream defaults of {dep['name']} {version}: {e}")
+            logger.warning(f"Could not parse upstream default values: {e}")
             return None
 
     def _get_upstream_values(self, dep):
@@ -825,8 +994,30 @@ class HelmChartUpdater:
                 else:
                     pr_body += f"| {dep_name} | {from_ver} | {to_ver} | - |\n"
             pr_body += "\n"
+        pr_body += self._values_report_markdown()
         pr_body += "Auto-generated by the [Auto Bump Helm Dependencies](.github/workflows/auto-bump-helm-deps.yml) workflow."
         return pr_body
+
+    def _values_report_markdown(self):
+        """PR body section listing the values.yaml decisions a reviewer should look at."""
+        rows = [r for r in self.values_report if r['dropped'] or r.get('fallback')]
+        kept = [r for r in self.values_report if r['kept']]
+        if not rows and not kept:
+            return ""
+        md = "### values.yaml review\n\n"
+        for r in rows:
+            if r.get('fallback'):
+                md += (f"- :warning: **{r['chart']}** (`{r['alias']}`): {r['fallback']}, so values were compared by "
+                       f"whole top-level key. Check that upstream changes reached values.yaml.\n")
+            for path in r['dropped']:
+                md += (f"- :warning: **{r['chart']}**: upstream removed `{path}`, which this chart had overridden. "
+                       f"Check whether the setting moved to a new key.\n")
+        if kept:
+            md += "\n<details><summary>Overrides kept</summary>\n\n"
+            for r in kept:
+                md += f"- **{r['chart']}**: " + ", ".join(f"`{p}`" for p in r['kept']) + "\n"
+            md += "\n</details>\n"
+        return md + "\n"
 
     # STEP 7: Process all charts in directory
     def process_all_charts(self):

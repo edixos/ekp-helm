@@ -1,0 +1,29 @@
+name: Scripts Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/**"
+      - ".github/workflows/scripts-test.yml"
+
+jobs:
+  pytest:
+    name: Test Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+          cache: 'pip'
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install Python dependencies
+        run: pip install -r scripts/requirements.txt pytest
+
+      - name: Run tests
+        run: pytest -q scripts/
