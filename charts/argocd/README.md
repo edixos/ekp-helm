@@ -1,6 +1,6 @@
 # argocd
 
-![Version: 0.1.20](https://img.shields.io/badge/Version-0.1.20-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v3.6.4](https://img.shields.io/badge/AppVersion-v3.6.4-informational?style=flat-square)
+![Version: 0.1.21](https://img.shields.io/badge/Version-0.1.21-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v3.6.6](https://img.shields.io/badge/AppVersion-v3.6.6-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://argoproj.github.io/argo-helm | argocd(argo-cd) | 10.20.6 |
+| https://argoproj.github.io/argo-helm | argocd(argo-cd) | 10.20.12 |
 
 ## Maintainers
 
@@ -54,6 +54,7 @@ A Helm chart for Kubernetes
 | argocd.applicationSet.dnsConfig | object | `{}` | [DNS configuration] |
 | argocd.applicationSet.dnsPolicy | string | `"ClusterFirst"` | Alternative DNS policy for ApplicationSet controller pods |
 | argocd.applicationSet.emptyDir.sizeLimit | string | `""` (defaults not set if not specified i.e. no size limit) | EmptyDir size limit for applicationSet controller |
+| argocd.applicationSet.existingVolumes | object | `{}` | Volume sources for `gpgKeyring`, `tmp`. Unset entries use the component emptyDir settings. |
 | argocd.applicationSet.extraArgs | list | `[]` | ApplicationSet controller command line flags |
 | argocd.applicationSet.extraContainers | list | `[]` | Additional containers to be added to the ApplicationSet controller pod # Note: Supports use of custom Helm templates |
 | argocd.applicationSet.extraEnv | list | `[]` | Environment variables to pass to the ApplicationSet controller |
@@ -311,6 +312,7 @@ A Helm chart for Kubernetes
 | argocd.controller.emptyDir.sizeLimit | string | `""` (defaults not set if not specified i.e. no size limit) | EmptyDir size limit for application controller |
 | argocd.controller.env | list | `[]` | Environment variables to pass to application controller |
 | argocd.controller.envFrom | list | `[]` (See [values.yaml]) | envFrom to pass to application controller |
+| argocd.controller.existingVolumes | object | `{}` | Volume sources for `home`, `tmp`. Unset entries use the component emptyDir settings. |
 | argocd.controller.extraArgs | list | `[]` | Additional command line arguments to pass to application controller |
 | argocd.controller.extraContainers | list | `[]` | Additional containers to be added to the application controller pod # Note: Supports use of custom Helm templates |
 | argocd.controller.heartbeatTime | int | `10` | Application controller heartbeat time Ref: https://argo-cd.readthedocs.io/en/stable/operator-manual/dynamic-cluster-distribution/#working-of-dynamic-distribution |
@@ -432,6 +434,7 @@ A Helm chart for Kubernetes
 | argocd.dex.enabled | bool | `true` | Enable dex |
 | argocd.dex.env | list | `[]` | Environment variables to pass to the Dex server |
 | argocd.dex.envFrom | list | `[]` (See [values.yaml]) | envFrom to pass to the Dex server |
+| argocd.dex.existingVolumes | object | `{}` | Volume sources for `staticFiles`, `dexConfig`. Unset entries use the component emptyDir settings. |
 | argocd.dex.extraArgs | list | `[]` | Additional command line arguments to pass to the Dex server |
 | argocd.dex.extraContainers | list | `[]` | Additional containers to be added to the dex pod # Note: Supports use of custom Helm templates |
 | argocd.dex.image.imagePullPolicy | string | `""` (defaults to global.image.imagePullPolicy) | Dex imagePullPolicy |
@@ -676,7 +679,7 @@ A Helm chart for Kubernetes
 | argocd.redis-ha.existingSecret | string | `"argocd-redis"` | Existing Secret to use for redis-ha authentication. By default the redis-secret-init Job is generating this Secret. When `redisSecretInit.enabled` is `false`, the Argo CD components read the Redis password from this Secret too (key `redis-ha.authKey`). |
 | argocd.redis-ha.exporter.enabled | bool | `false` | Enable Prometheus redis-exporter sidecar |
 | argocd.redis-ha.exporter.image | string | `"ghcr.io/oliver006/redis_exporter"` | Repository to use for the redis-exporter |
-| argocd.redis-ha.exporter.tag | string | `"v1.99.0"` | Tag to use for the redis-exporter |
+| argocd.redis-ha.exporter.tag | string | `"v1.100.0"` | Tag to use for the redis-exporter |
 | argocd.redis-ha.haproxy.additionalAffinities | object | `{}` | Additional affinities to add to the haproxy pods. |
 | argocd.redis-ha.haproxy.affinity | string | `""` | Assign custom [affinity] rules to the haproxy pods. |
 | argocd.redis-ha.haproxy.containerSecurityContext | object | See [values.yaml] | HAProxy container-level security context |
@@ -718,7 +721,7 @@ A Helm chart for Kubernetes
 | argocd.redis.exporter.env | list | `[]` | Environment variables to pass to the Redis exporter |
 | argocd.redis.exporter.image.imagePullPolicy | string | `""` (defaults to global.image.imagePullPolicy) | Image pull policy for the redis-exporter |
 | argocd.redis.exporter.image.repository | string | `"ghcr.io/oliver006/redis_exporter"` | Repository to use for the redis-exporter |
-| argocd.redis.exporter.image.tag | string | `"v1.99.0"` | Tag to use for the redis-exporter |
+| argocd.redis.exporter.image.tag | string | `"v1.100.0"` | Tag to use for the redis-exporter |
 | argocd.redis.exporter.livenessProbe.enabled | bool | `false` | Enable Kubernetes liveness probe for Redis exporter |
 | argocd.redis.exporter.livenessProbe.failureThreshold | int | `5` | Minimum consecutive failures for the [probe] to be considered failed after having succeeded |
 | argocd.redis.exporter.livenessProbe.initialDelaySeconds | int | `30` | Number of seconds after the container has started before [probe] is initiated |
@@ -809,7 +812,10 @@ A Helm chart for Kubernetes
 | argocd.redis.vpa.recommenders | list | `[]` | The recommenders that will provide recommendations for vertical scaling. Only relevant if a named VPA recommender (e.g. one started with a custom recommender name) is in use; leave unset to use the cluster's default recommender # Ref: https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/docs/api.md#verticalpodautoscalerspec # NOTE: specify only zero or one recommender as of VPA 1.7.1 |
 | argocd.redis.vpa.startupBoost | object | `{}` | Configures a startup resource boost for faster cold-start (application boot) resource allocation. NOTE: startupBoost is currently a GKE-specific extension to the VPA API and is only honored on GKE clusters; it is rendered only when set # Ref: https://cloud.google.com/kubernetes-engine/docs/how-to/boost-application-startup |
 | argocd.redis.vpa.updateMode | string | `"Initial"` | One of the VPA operation modes # Ref: https://kubernetes.io/docs/concepts/workloads/autoscaling/#scaling-workloads-vertically # Note: Recreate update mode requires more than one replica unless the min-replicas VPA controller flag is overridden |
+| argocd.redisSecretInit.activeDeadlineSeconds | int | `nil` | Maximum lifetime of the secret initialization Job in seconds |
 | argocd.redisSecretInit.affinity | object | `{}` | Assign custom [affinity] rules to the Redis secret-init Job |
+| argocd.redisSecretInit.automountServiceAccountToken | bool | `nil` | Override the ServiceAccount token mount policy on the secret initialization Pod |
+| argocd.redisSecretInit.backoffLimit | int | `nil` | Maximum retries for the secret initialization Job |
 | argocd.redisSecretInit.containerSecurityContext | object | See [values.yaml] | Application controller container-level security context |
 | argocd.redisSecretInit.dnsConfig | object | `{}` | [DNS configuration] |
 | argocd.redisSecretInit.dnsPolicy | string | `"ClusterFirst"` | Alternative DNS policy for Redis secret-init Job |
@@ -1001,6 +1007,7 @@ A Helm chart for Kubernetes
 | argocd.server.enabled | bool | `true` | Enable Argo CD server. Set to `false` for an Argo CD Core installation (see [Argo CD Core](#argo-cd-core)) |
 | argocd.server.env | list | `[]` | Environment variables to pass to Argo CD server |
 | argocd.server.envFrom | list | `[]` (See [values.yaml]) | envFrom to pass to Argo CD server |
+| argocd.server.existingVolumes | object | `{}` | Volume sources for `pluginsHome`, `tmp`, `extensions`. Unset entries use the component emptyDir settings. |
 | argocd.server.extensions.containerSecurityContext | object | See [values.yaml] | Server UI extensions container-level security context |
 | argocd.server.extensions.enabled | bool | `false` | Enable support for Argo CD extensions |
 | argocd.server.extensions.extensionList | list | `[]` (See [values.yaml]) | Extensions for Argo CD # Ref: https://github.com/argoproj-labs/argocd-extension-metrics#install-ui-extension |
@@ -1204,7 +1211,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.20"
+    targetRevision: "0.1.21"
     chart: argocd
     path: ''
     helm:

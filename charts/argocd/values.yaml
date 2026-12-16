@@ -20,7 +20,6 @@ argocd:
   ## Argo CD configuration
   ## Ref: https://github.com/argoproj/argo-cd
   ##
-
   # -- Provide a name in place of `argocd`
   nameOverride: argocd
   # -- String to fully override `"argo-cd.fullname"`
@@ -943,6 +942,9 @@ argocd:
     #    emptyDir: {}
 
     ## Application controller emptyDir volumes
+    # -- Volume sources for `home`, `tmp`. Unset entries use the component emptyDir settings.
+    existingVolumes: {}
+
     emptyDir:
       # -- EmptyDir size limit for application controller
       # @default -- `""` (defaults not set if not specified i.e. no size limit)
@@ -1151,7 +1153,7 @@ argocd:
         # -- Prometheus ServiceMonitor tlsConfig
         tlsConfig: {}
         # -- Prometheus ServiceMonitor namespace
-        namespace: ""  # "monitoring"
+        namespace: "" # "monitoring"
         # -- Prometheus ServiceMonitor labels
         additionalLabels: {}
         # -- Prometheus ServiceMonitor annotations
@@ -1160,7 +1162,7 @@ argocd:
         # -- Deploy a PrometheusRule for the application controller
         enabled: false
         # -- PrometheusRule namespace
-        namespace: ""  # "monitoring"
+        namespace: "" # "monitoring"
         # -- PrometheusRule selector
         selector: {}
           # prometheus: kube-prometheus
@@ -1270,7 +1272,7 @@ argocd:
         # -- Prometheus ServiceMonitor tlsConfig
         tlsConfig: {}
         # -- Prometheus ServiceMonitor namespace
-        namespace: ""  # "monitoring"
+        namespace: "" # "monitoring"
         # -- Prometheus ServiceMonitor labels
         additionalLabels: {}
         # -- Prometheus ServiceMonitor annotations
@@ -1391,6 +1393,9 @@ argocd:
     volumes: []
 
     ## Dex server emptyDir volumes
+    # -- Volume sources for `staticFiles`, `dexConfig`. Unset entries use the component emptyDir settings.
+    existingVolumes: {}
+
     emptyDir:
       # -- EmptyDir size limit for Dex server
       # @default -- `""` (defaults not set if not specified i.e. no size limit)
@@ -1710,7 +1715,7 @@ argocd:
         # -- Repository to use for the redis-exporter
         repository: ghcr.io/oliver006/redis_exporter
         # -- Tag to use for the redis-exporter
-        tag: v1.99.0
+        tag: v1.100.0
         # -- Image pull policy for the redis-exporter
         # @default -- `""` (defaults to global.image.imagePullPolicy)
         imagePullPolicy: ""
@@ -1970,7 +1975,7 @@ argocd:
         # -- Prometheus ServiceMonitor tlsConfig
         tlsConfig: {}
         # -- Prometheus ServiceMonitor namespace
-        namespace: ""  # "monitoring"
+        namespace: "" # "monitoring"
         # -- Prometheus ServiceMonitor labels
         additionalLabels: {}
         # -- Prometheus ServiceMonitor annotations
@@ -2003,7 +2008,7 @@ argocd:
       # -- Repository to use for the redis-exporter
       image: ghcr.io/oliver006/redis_exporter
       # -- Tag to use for the redis-exporter
-      tag: v1.99.0
+      tag: v1.100.0
     persistentVolume:
       # -- Configures persistence on Redis nodes
       enabled: false
@@ -2111,6 +2116,12 @@ argocd:
     secretAnnotations: {}
 
   redisSecretInit:
+    # -- (int) Maximum lifetime of the secret initialization Job in seconds
+    activeDeadlineSeconds: null
+    # -- (int) Maximum retries for the secret initialization Job
+    backoffLimit: null
+    # -- (bool) Override the ServiceAccount token mount policy on the secret initialization Pod
+    automountServiceAccountToken: null
     # -- Enable Redis secret initialization. If disabled, secret must be provisioned by alternative methods
     enabled: true
     # -- Redis secret-init name
@@ -2119,13 +2130,13 @@ argocd:
     image:
       # -- Repository to use for the Redis secret-init Job
       # @default -- `""` (defaults to global.image.repository)
-      repository: ""  # defaults to global.image.repository
+      repository: "" # defaults to global.image.repository
       # -- Tag to use for the Redis secret-init Job
       # @default -- `""` (defaults to global.image.tag)
-      tag: ""  # defaults to global.image.tag
+      tag: "" # defaults to global.image.tag
       # -- Image pull policy for the Redis secret-init Job
       # @default -- `""` (defaults to global.image.imagePullPolicy)
-      imagePullPolicy: ""  # IfNotPresent
+      imagePullPolicy: "" # IfNotPresent
 
     # -- Additional command line arguments for the Redis secret-init Job
     extraArgs: []
@@ -2310,13 +2321,13 @@ argocd:
     image:
       # -- Repository to use for the Argo CD server
       # @default -- `""` (defaults to global.image.repository)
-      repository: ""  # defaults to global.image.repository
+      repository: "" # defaults to global.image.repository
       # -- Tag to use for the Argo CD server
       # @default -- `""` (defaults to global.image.tag)
-      tag: ""  # defaults to global.image.tag
+      tag: "" # defaults to global.image.tag
       # -- Image pull policy for the Argo CD server
       # @default -- `""` (defaults to global.image.imagePullPolicy)
-      imagePullPolicy: ""  # IfNotPresent
+      imagePullPolicy: "" # IfNotPresent
 
     # -- Secrets with credentials to pull images from a private registry
     # @default -- `[]` (defaults to global.imagePullSecrets)
@@ -2455,6 +2466,9 @@ argocd:
     #    emptyDir: {}
 
     ## Argo CD server emptyDir volumes
+    # -- Volume sources for `pluginsHome`, `tmp`, `extensions`. Unset entries use the component emptyDir settings.
+    existingVolumes: {}
+
     emptyDir:
       # -- EmptyDir size limit for the Argo CD server
       # @default -- `""` (defaults not set if not specified i.e. no size limit)
@@ -2751,7 +2765,7 @@ argocd:
         # -- Prometheus ServiceMonitor tlsConfig
         tlsConfig: {}
         # -- Prometheus ServiceMonitor namespace
-        namespace: ""  # monitoring
+        namespace: "" # monitoring
         # -- Prometheus ServiceMonitor labels
         additionalLabels: {}
         # -- Prometheus ServiceMonitor annotations
@@ -3577,7 +3591,7 @@ argocd:
         # -- Prometheus ServiceMonitor tlsConfig
         tlsConfig: {}
         # -- Prometheus ServiceMonitor namespace
-        namespace: ""  # "monitoring"
+        namespace: "" # "monitoring"
         # -- Prometheus ServiceMonitor labels
         additionalLabels: {}
         # -- Prometheus ServiceMonitor annotations
@@ -3602,7 +3616,7 @@ argocd:
       # -- Create repo server service account
       create: true
       # -- Repo server service account name
-      name: ""  # "argocd-repo-server"
+      name: "" # "argocd-repo-server"
       # -- Annotations applied to created service account
       annotations: {}
       # -- Labels applied to created service account
@@ -3740,6 +3754,9 @@ argocd:
     extraVolumes: []
 
     ## ApplicationSet controller emptyDir volumes
+    # -- Volume sources for `gpgKeyring`, `tmp`. Unset entries use the component emptyDir settings.
+    existingVolumes: {}
+
     emptyDir:
       # -- EmptyDir size limit for applicationSet controller
       # @default -- `""` (defaults not set if not specified i.e. no size limit)
@@ -3785,7 +3802,7 @@ argocd:
         # -- Prometheus ServiceMonitor tlsConfig
         tlsConfig: {}
         # -- Prometheus ServiceMonitor namespace
-        namespace: ""  # monitoring
+        namespace: "" # monitoring
         # -- Prometheus ServiceMonitor labels
         additionalLabels: {}
         # -- Prometheus ServiceMonitor annotations
