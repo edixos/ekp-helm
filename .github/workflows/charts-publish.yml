@@ -88,9 +88,26 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push OCI Helm Chart Packages to GHCR
+        env:
+          OCI_REPO: oci://ghcr.io/${{ github.repository }}
         run: |
           shopt -s nullglob
+          max_attempts=5
+          failed=()
           for pkg in .cr-release-packages/*.tgz; do
-            echo "Pushing package ${pkg} to GHCR..."
-            helm push "${pkg}" oci://ghcr.io/${{ github.repository }}
+            for attempt in $(seq 1 "$max_attempts"); do
+              echo "Pushing ${pkg} to GHCR (attempt ${attempt}/${max_attempts})..."
+              if helm push "${pkg}" "${OCI_REPO}"; then
+                continue 2
+              fi
+              if (( attempt < max_attempts )); then
+                sleep $(( attempt * 10 ))
+              fi
+            done
+            echo "::warning::Giving up on ${pkg} after ${max_attempts} attempts"
+            failed+=("${pkg}")
           done
+          if (( ${#failed[@]} )); then
+            echo "::error::Failed to push to GHCR: ${failed[*]}"
+            exit 1
+          fi
