@@ -1,6 +1,6 @@
 # kube-prometheus-stack
 
-![Version: 0.1.20](https://img.shields.io/badge/Version-0.1.20-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.95.2](https://img.shields.io/badge/AppVersion-v0.95.2-informational?style=flat-square)
+![Version: 0.1.21](https://img.shields.io/badge/Version-0.1.21-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.95.2](https://img.shields.io/badge/AppVersion-v0.95.2-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://prometheus-community.github.io/helm-charts | kubePrometheusStack(kube-prometheus-stack) | 94.6.0 |
+| https://prometheus-community.github.io/helm-charts | kubePrometheusStack(kube-prometheus-stack) | 96.3.1 |
 
 ## Description
 
@@ -55,7 +55,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.alertmanager.alertmanagerSpec.image.registry | string | `"quay.io"` |  |
 | kubePrometheusStack.alertmanager.alertmanagerSpec.image.repository | string | `"prometheus/alertmanager"` |  |
 | kubePrometheusStack.alertmanager.alertmanagerSpec.image.sha | string | `""` |  |
-| kubePrometheusStack.alertmanager.alertmanagerSpec.image.tag | string | `"v0.35.1"` |  |
+| kubePrometheusStack.alertmanager.alertmanagerSpec.image.tag | string | `"v0.35.1-distroless"` |  |
 | kubePrometheusStack.alertmanager.alertmanagerSpec.initContainers | list | `[]` |  |
 | kubePrometheusStack.alertmanager.alertmanagerSpec.limits | object | `{}` |  |
 | kubePrometheusStack.alertmanager.alertmanagerSpec.listenLocal | bool | `false` |  |
@@ -206,6 +206,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.alertmanager.serviceMonitor.additionalLabels | object | `{}` |  |
 | kubePrometheusStack.alertmanager.serviceMonitor.bearerTokenFile | string | `nil` |  |
 | kubePrometheusStack.alertmanager.serviceMonitor.enableHttp2 | bool | `true` |  |
+| kubePrometheusStack.alertmanager.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.alertmanager.serviceMonitor.interval | string | `""` |  |
 | kubePrometheusStack.alertmanager.serviceMonitor.labelLimit | int | `0` |  |
 | kubePrometheusStack.alertmanager.serviceMonitor.labelNameLengthLimit | int | `0` |  |
@@ -250,6 +251,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.coreDns.serviceMonitor.authorization.credentials.name | string | `"{{ include \"kube-prometheus-stack.prometheus.tokenSecretName\" . }}"` |  |
 | kubePrometheusStack.coreDns.serviceMonitor.authorization.type | string | `"Bearer"` |  |
 | kubePrometheusStack.coreDns.serviceMonitor.enabled | bool | `true` |  |
+| kubePrometheusStack.coreDns.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.coreDns.serviceMonitor.interval | string | `""` |  |
 | kubePrometheusStack.coreDns.serviceMonitor.jobLabel | string | `"jobLabel"` |  |
 | kubePrometheusStack.coreDns.serviceMonitor.labelLimit | int | `0` |  |
@@ -501,6 +503,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.kubeApiServer.serviceMonitor.authorization.credentials.name | string | `"{{ include \"kube-prometheus-stack.prometheus.tokenSecretName\" . }}"` |  |
 | kubePrometheusStack.kubeApiServer.serviceMonitor.authorization.type | string | `"Bearer"` |  |
 | kubePrometheusStack.kubeApiServer.serviceMonitor.enabled | bool | `true` |  |
+| kubePrometheusStack.kubeApiServer.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.kubeApiServer.serviceMonitor.interval | string | `""` |  |
 | kubePrometheusStack.kubeApiServer.serviceMonitor.jobLabel | string | `"component"` |  |
 | kubePrometheusStack.kubeApiServer.serviceMonitor.labelLimit | int | `0` |  |
@@ -541,6 +544,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.kubeControllerManager.serviceMonitor.authorization.credentials.name | string | `"{{ include \"kube-prometheus-stack.prometheus.tokenSecretName\" . }}"` |  |
 | kubePrometheusStack.kubeControllerManager.serviceMonitor.authorization.type | string | `"Bearer"` |  |
 | kubePrometheusStack.kubeControllerManager.serviceMonitor.enabled | bool | `true` |  |
+| kubePrometheusStack.kubeControllerManager.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.kubeControllerManager.serviceMonitor.https | string | `nil` |  |
 | kubePrometheusStack.kubeControllerManager.serviceMonitor.interval | string | `""` |  |
 | kubePrometheusStack.kubeControllerManager.serviceMonitor.jobLabel | string | `"jobLabel"` |  |
@@ -574,6 +578,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.kubeDns.serviceMonitor.authorization.type | string | `"Bearer"` |  |
 | kubePrometheusStack.kubeDns.serviceMonitor.dnsmasqMetricRelabelings | list | `[]` |  |
 | kubePrometheusStack.kubeDns.serviceMonitor.dnsmasqRelabelings | list | `[]` |  |
+| kubePrometheusStack.kubeDns.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.kubeDns.serviceMonitor.interval | string | `""` |  |
 | kubePrometheusStack.kubeDns.serviceMonitor.jobLabel | string | `"jobLabel"` |  |
 | kubePrometheusStack.kubeDns.serviceMonitor.labelLimit | int | `0` |  |
@@ -601,6 +606,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.kubeEtcd.serviceMonitor.authorization.credentials.name | string | `"{{ include \"kube-prometheus-stack.prometheus.tokenSecretName\" . }}"` |  |
 | kubePrometheusStack.kubeEtcd.serviceMonitor.authorization.type | string | `"Bearer"` |  |
 | kubePrometheusStack.kubeEtcd.serviceMonitor.enabled | bool | `true` |  |
+| kubePrometheusStack.kubeEtcd.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.kubeEtcd.serviceMonitor.interval | string | `""` |  |
 | kubePrometheusStack.kubeEtcd.serviceMonitor.jobLabel | string | `"jobLabel"` |  |
 | kubePrometheusStack.kubeEtcd.serviceMonitor.labelLimit | int | `0` |  |
@@ -632,6 +638,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.kubeProxy.serviceMonitor.authorization.credentials.name | string | `"{{ include \"kube-prometheus-stack.prometheus.tokenSecretName\" . }}"` |  |
 | kubePrometheusStack.kubeProxy.serviceMonitor.authorization.type | string | `"Bearer"` |  |
 | kubePrometheusStack.kubeProxy.serviceMonitor.enabled | bool | `true` |  |
+| kubePrometheusStack.kubeProxy.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.kubeProxy.serviceMonitor.https | bool | `false` |  |
 | kubePrometheusStack.kubeProxy.serviceMonitor.interval | string | `""` |  |
 | kubePrometheusStack.kubeProxy.serviceMonitor.jobLabel | string | `"jobLabel"` |  |
@@ -664,6 +671,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.kubeScheduler.serviceMonitor.authorization.credentials.name | string | `"{{ include \"kube-prometheus-stack.prometheus.tokenSecretName\" . }}"` |  |
 | kubePrometheusStack.kubeScheduler.serviceMonitor.authorization.type | string | `"Bearer"` |  |
 | kubePrometheusStack.kubeScheduler.serviceMonitor.enabled | bool | `true` |  |
+| kubePrometheusStack.kubeScheduler.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.kubeScheduler.serviceMonitor.https | string | `nil` |  |
 | kubePrometheusStack.kubeScheduler.serviceMonitor.interval | string | `""` |  |
 | kubePrometheusStack.kubeScheduler.serviceMonitor.jobLabel | string | `"jobLabel"` |  |
@@ -730,6 +738,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.kubelet.serviceMonitor.cAdvisorRelabelings[0].sourceLabels[0] | string | `"__metrics_path__"` |  |
 | kubePrometheusStack.kubelet.serviceMonitor.cAdvisorRelabelings[0].targetLabel | string | `"metrics_path"` |  |
 | kubePrometheusStack.kubelet.serviceMonitor.enabled | bool | `true` |  |
+| kubePrometheusStack.kubelet.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.kubelet.serviceMonitor.honorLabels | bool | `true` |  |
 | kubePrometheusStack.kubelet.serviceMonitor.honorTimestamps | bool | `true` |  |
 | kubePrometheusStack.kubelet.serviceMonitor.https | bool | `true` |  |
@@ -894,7 +903,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.prometheus.prometheusSpec.image.registry | string | `"quay.io"` |  |
 | kubePrometheusStack.prometheus.prometheusSpec.image.repository | string | `"prometheus/prometheus"` |  |
 | kubePrometheusStack.prometheus.prometheusSpec.image.sha | string | `""` |  |
-| kubePrometheusStack.prometheus.prometheusSpec.image.tag | string | `"v3.16.0-distroless"` |  |
+| kubePrometheusStack.prometheus.prometheusSpec.image.tag | string | `"v3.17.0-distroless"` |  |
 | kubePrometheusStack.prometheus.prometheusSpec.initContainers | list | `[]` |  |
 | kubePrometheusStack.prometheus.prometheusSpec.keepDroppedTargets | int | `0` |  |
 | kubePrometheusStack.prometheus.prometheusSpec.labelLimit | int | `0` |  |
@@ -1043,6 +1052,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.prometheus.serviceMonitor.additionalEndpoints | list | `[]` |  |
 | kubePrometheusStack.prometheus.serviceMonitor.additionalLabels | object | `{}` |  |
 | kubePrometheusStack.prometheus.serviceMonitor.bearerTokenFile | string | `nil` |  |
+| kubePrometheusStack.prometheus.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.prometheus.serviceMonitor.interval | string | `""` |  |
 | kubePrometheusStack.prometheus.serviceMonitor.labelLimit | int | `0` |  |
 | kubePrometheusStack.prometheus.serviceMonitor.labelNameLengthLimit | int | `0` |  |
@@ -1243,6 +1253,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.prometheusOperator.containerSecurityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | kubePrometheusStack.prometheusOperator.containerSecurityContext.readOnlyRootFilesystem | bool | `true` |  |
 | kubePrometheusStack.prometheusOperator.denyNamespaces | list | `[]` |  |
+| kubePrometheusStack.prometheusOperator.disablePprof | bool | `false` |  |
 | kubePrometheusStack.prometheusOperator.dnsConfig | object | `{}` |  |
 | kubePrometheusStack.prometheusOperator.enabled | bool | `true` |  |
 | kubePrometheusStack.prometheusOperator.env.GOGC | string | `"30"` |  |
@@ -1253,6 +1264,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.prometheusOperator.fullnameOverride | string | `""` |  |
 | kubePrometheusStack.prometheusOperator.hostNetwork | bool | `false` |  |
 | kubePrometheusStack.prometheusOperator.hostUsers | string | `nil` |  |
+| kubePrometheusStack.prometheusOperator.image.distroless | bool | `false` |  |
 | kubePrometheusStack.prometheusOperator.image.pullPolicy | string | `"IfNotPresent"` |  |
 | kubePrometheusStack.prometheusOperator.image.registry | string | `"quay.io"` |  |
 | kubePrometheusStack.prometheusOperator.image.repository | string | `"prometheus-operator/prometheus-operator"` |  |
@@ -1282,6 +1294,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.prometheusOperator.podDisruptionBudget.unhealthyPodEvictionPolicy | string | `"AlwaysAllow"` |  |
 | kubePrometheusStack.prometheusOperator.podLabels | object | `{}` |  |
 | kubePrometheusStack.prometheusOperator.prometheusConfigReloader.enableProbe | bool | `false` |  |
+| kubePrometheusStack.prometheusOperator.prometheusConfigReloader.image.distroless | bool | `false` |  |
 | kubePrometheusStack.prometheusOperator.prometheusConfigReloader.image.registry | string | `"quay.io"` |  |
 | kubePrometheusStack.prometheusOperator.prometheusConfigReloader.image.repository | string | `"prometheus-operator/prometheus-config-reloader"` |  |
 | kubePrometheusStack.prometheusOperator.prometheusConfigReloader.image.sha | string | `""` |  |
@@ -1323,6 +1336,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.prometheusOperator.serviceAccount.create | bool | `true` |  |
 | kubePrometheusStack.prometheusOperator.serviceAccount.name | string | `""` |  |
 | kubePrometheusStack.prometheusOperator.serviceMonitor.additionalLabels | object | `{}` |  |
+| kubePrometheusStack.prometheusOperator.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.prometheusOperator.serviceMonitor.interval | string | `""` |  |
 | kubePrometheusStack.prometheusOperator.serviceMonitor.labelLimit | int | `0` |  |
 | kubePrometheusStack.prometheusOperator.serviceMonitor.labelNameLengthLimit | int | `0` |  |
@@ -1395,6 +1409,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.thanosRuler.serviceMonitor.additionalEndpoints | list | `[]` |  |
 | kubePrometheusStack.thanosRuler.serviceMonitor.additionalLabels | object | `{}` |  |
 | kubePrometheusStack.thanosRuler.serviceMonitor.bearerTokenFile | string | `nil` |  |
+| kubePrometheusStack.thanosRuler.serviceMonitor.extraScrapeMetrics | string | `nil` |  |
 | kubePrometheusStack.thanosRuler.serviceMonitor.interval | string | `""` |  |
 | kubePrometheusStack.thanosRuler.serviceMonitor.labelLimit | int | `0` |  |
 | kubePrometheusStack.thanosRuler.serviceMonitor.labelNameLengthLimit | int | `0` |  |
@@ -1516,7 +1531,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.20"
+    targetRevision: "0.1.21"
     chart: kube-prometheus-stack
     path: ''
     helm:

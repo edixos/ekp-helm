@@ -3,7 +3,6 @@ kubePrometheusStack:
   # Default values for kube-prometheus-stack.
   # This is a YAML-formatted file.
   # Declare variables to be passed into your templates.
-
   ## Provide a name in place of kube-prometheus-stack for `app:` labels
   ##
   nameOverride: ""
@@ -311,11 +310,11 @@ kubePrometheusStack:
 
     ## Thresholds for kubelet certificate expiration alerts (in seconds)
     kubeletServerCertificateExpiration:
-      warning: 604800  # 7 days
-      critical: 86400  # 1 day
+      warning: 604800     # 7 days
+      critical: 86400     # 1 day
     kubeletClientCertificateExpiration:
-      warning: 604800  # 7 days
-      critical: 86400  # 1 day
+      warning: 604800     # 7 days
+      critical: 86400     # 1 day
 
     node:
       fsSelector: 'fstype!=""'
@@ -976,6 +975,12 @@ kubePrometheusStack:
       ##
       labelValueLengthLimit: 0
 
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
+
       ## proxyUrl: URL of a proxy that should be used for scraping.
       ##
       proxyUrl: ""
@@ -1045,7 +1050,7 @@ kubePrometheusStack:
       image:
         registry: quay.io
         repository: prometheus/alertmanager
-        tag: v0.35.1
+        tag: v0.35.1-distroless
         sha: ""
         pullPolicy: IfNotPresent
 
@@ -1813,6 +1818,12 @@ kubePrometheusStack:
       ##
       labelValueLengthLimit: 0
 
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
+
       ## proxyUrl: URL of a proxy that should be used for scraping.
       ##
       proxyUrl: ""
@@ -1932,6 +1943,12 @@ kubePrometheusStack:
       ## Per-scrape limit on length of labels value that will be accepted for a sample. Only valid in Prometheus versions 2.27.0 and newer.
       ##
       labelValueLengthLimit: 0
+
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
 
       ## proxyUrl: URL of a proxy that should be used for scraping.
       ##
@@ -2205,6 +2222,12 @@ kubePrometheusStack:
       ##
       labelValueLengthLimit: 0
 
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
+
       ## proxyUrl: URL of a proxy that should be used for scraping.
       ##
       proxyUrl: ""
@@ -2320,6 +2343,12 @@ kubePrometheusStack:
       ##
       labelValueLengthLimit: 0
 
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
+
       ## proxyUrl: URL of a proxy that should be used for scraping.
       ##
       proxyUrl: ""
@@ -2418,6 +2447,12 @@ kubePrometheusStack:
       ## Per-scrape limit on length of labels value that will be accepted for a sample. Only valid in Prometheus versions 2.27.0 and newer.
       ##
       labelValueLengthLimit: 0
+
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
 
       ## proxyUrl: URL of a proxy that should be used for scraping.
       ##
@@ -2562,6 +2597,12 @@ kubePrometheusStack:
       ##
       labelValueLengthLimit: 0
 
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
+
       ## proxyUrl: URL of a proxy that should be used for scraping.
       ##
       proxyUrl: ""
@@ -2685,6 +2726,12 @@ kubePrometheusStack:
       ## Per-scrape limit on length of labels value that will be accepted for a sample. Only valid in Prometheus versions 2.27.0 and newer.
       ##
       labelValueLengthLimit: 0
+
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
 
       ## proxyUrl: URL of a proxy that should be used for scraping.
       ##
@@ -2840,6 +2887,12 @@ kubePrometheusStack:
       ## Per-scrape limit on length of labels value that will be accepted for a sample. Only valid in Prometheus versions 2.27.0 and newer.
       ##
       labelValueLengthLimit: 0
+
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
 
       ## proxyUrl: URL of a proxy that should be used for scraping.
       ##
@@ -3622,6 +3675,9 @@ kubePrometheusStack:
 
     ## Extra arguments to pass to prometheusOperator
     # https://github.com/prometheus-operator/prometheus-operator/blob/main/Documentation/platform/operator.md
+    ## Disable the /debug/pprof endpoints of prometheus-operator (--disable-pprof)
+    disablePprof: false
+
     extraArgs: []
     #  - --labels="cluster=talos-cluster"
 
@@ -3663,6 +3719,12 @@ kubePrometheusStack:
       ## Per-scrape limit on length of labels value that will be accepted for a sample. Only valid in Prometheus versions 2.27.0 and newer.
       ##
       labelValueLengthLimit: 0
+
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
 
       ## Scrape timeout. If not set, the Prometheus default scrape timeout is used.
       scrapeTimeout: ""
@@ -3804,6 +3866,8 @@ kubePrometheusStack:
       # if not set appVersion field from Chart.yaml is used
       tag: ""
       sha: ""
+      ## Use the distroless variant of the image (`<appVersion>-distroless`). Ignored when tag is set.
+      distroless: false
       pullPolicy: IfNotPresent
 
     ## Prometheus image to use for prometheuses managed by the operator
@@ -3831,6 +3895,8 @@ kubePrometheusStack:
         # if not set appVersion field from Chart.yaml is used
         tag: ""
         sha: ""
+        ## Use the distroless variant of the image (`<appVersion>-distroless`). Ignored when tag is set.
+        distroless: false
 
       # add prometheus config reloader liveness and readiness probe. Default: false
       enableProbe: false
@@ -4525,6 +4591,12 @@ kubePrometheusStack:
       ##
       labelValueLengthLimit: 0
 
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
+
       ## scheme: HTTP scheme to use for scraping. Can be used with `tlsConfig` for example if using istio mTLS.
       scheme: ""
 
@@ -4691,7 +4763,7 @@ kubePrometheusStack:
       image:
         registry: quay.io
         repository: prometheus/prometheus
-        tag: v3.16.0-distroless
+        tag: v3.17.0-distroless
         sha: ""
         pullPolicy: IfNotPresent
 
@@ -5901,6 +5973,12 @@ kubePrometheusStack:
       ## Per-scrape limit on length of labels value that will be accepted for a sample. Only valid in Prometheus versions 2.27.0 and newer.
       ##
       labelValueLengthLimit: 0
+
+      ## Store additional scrape_timeout_seconds, scrape_sample_limit and scrape_body_size_bytes series for each scrape.
+      ## Requires Prometheus 3.10.0+. The operator ignores this field on older versions.
+      ## Overrides prometheus.prometheusSpec.extraScrapeMetrics (the global setting requires Prometheus 2.32.0+).
+      ##
+      extraScrapeMetrics: ~
 
       ## proxyUrl: URL of a proxy that should be used for scraping.
       ##
