@@ -1,6 +1,6 @@
 # external-dns
 
-![Version: 0.1.5](https://img.shields.io/badge/Version-0.1.5-informational?style=flat-square) ![AppVersion: 0.21.0](https://img.shields.io/badge/AppVersion-0.21.0-informational?style=flat-square)
+![Version: 0.1.6](https://img.shields.io/badge/Version-0.1.6-informational?style=flat-square) ![AppVersion: 0.24.0](https://img.shields.io/badge/AppVersion-0.24.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -13,7 +13,7 @@
 |------------|------|---------|
 | https://edixos.github.io/ekp-helm | iamPolicyMembers(gcp-iam-policy-members) | 0.1.2 |
 | https://edixos.github.io/ekp-helm | workloadIdentity(gcp-workload-identity) | 0.1.1 |
-| https://kubernetes-sigs.github.io/external-dns/ | externaldns(external-dns) | 1.21.1 |
+| https://kubernetes-sigs.github.io/external-dns/ | externaldns(external-dns) | 1.24.0 |
 
 ## Maintainers
 
@@ -43,14 +43,18 @@ Deploys external-dns and its monitoring
 | externaldns.enableGatewayListenerSets | bool | `false` | if `true`, the Gateway API ListenerSet flag will be enabled. |
 | externaldns.enabled | bool | `nil` | No effect - reserved for use in sub-charting. |
 | externaldns.env | list | `[]` | [Environment variables](https://kubernetes.io/docs/tasks/inject-data-application/define-environment-variable-container/) for the `external-dns` container. |
+| externaldns.eventsEmit | list | `[]` | _Kubernetes_ events to emit; valid values are `RecordReady`, `RecordDeleted` & `RecordError`. Setting this also grants the RBAC permission to create `events.k8s.io` events. |
 | externaldns.excludeDomains | list | `[]` | Intentionally exclude domains from being managed. |
 | externaldns.extraArgs | object | `{}` | Extra arguments to provide to _ExternalDNS_. An array or map can be used, with maps allowing for value overrides; maps also support slice values to use the same arg multiple times. |
 | externaldns.extraContainers | list | `[]` | Extra containers to add to the `Deployment`. |
 | externaldns.extraVolumeMounts | list | `[]` | Extra [volume mounts](https://kubernetes.io/docs/concepts/storage/volumes/) for the `external-dns` container. |
 | externaldns.extraVolumes | list | `[]` | Extra [volumes](https://kubernetes.io/docs/concepts/storage/volumes/) for the `Pod`. |
+| externaldns.fqdnTemplates | list | `[]` | [FQDN templates](https://kubernetes-sigs.github.io/external-dns/latest/docs/advanced/fqdn-templating) to use for generating DNS records. |
 | externaldns.fullnameOverride | string | `nil` | Override the full name of the chart. |
 | externaldns.gatewayNamespace | string | `nil` | _Gateway API_ gateway namespace to watch. When `namespaced=true`, setting this value avoids creating any cluster-scoped RBAC (no ClusterRole/ClusterRoleBinding) for Gateway sources. |
 | externaldns.global.imagePullSecrets | list | `[]` | Global image pull secrets. |
+| externaldns.hostAliases | list | `[]` | [Host aliases](https://kubernetes.io/docs/tasks/network/customize-hosts-file-for-pods/) to add to the `Pod` definition, injected into the pod's `/etc/hosts`. |
+| externaldns.hostUsers | bool | `nil` | Whether the `Pod` shares the host's [user namespace](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/). Set to `false` to run the `Pod` in its own user namespace, if not set the Kubernetes default will be used. |
 | externaldns.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy for the `external-dns` container. |
 | externaldns.image.repository | string | `"registry.k8s.io/external-dns/external-dns"` | Image repository for the `external-dns` container. |
 | externaldns.image.tag | string | `nil` | Image tag for the `external-dns` container, this will default to `.Chart.AppVersion` if not set. |
@@ -69,7 +73,7 @@ Deploys external-dns and its monitoring
 | externaldns.podAnnotations | object | `{}` | Annotations to add to the `Pod`. |
 | externaldns.podLabels | object | `{}` | Labels to add to the `Pod`. |
 | externaldns.podSecurityContext | object | See _values.yaml_ | [Pod security context](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.22/#podsecuritycontext-v1-core), this supports full customisation. |
-| externaldns.policy | string | `"upsert-only"` | How DNS records are synchronized between sources and providers; available values are `create-only`, `sync`, & `upsert-only`. |
+| externaldns.policy | REQUIRED | `"upsert-only"` | How DNS records are synchronized between sources and providers; must be set explicitly to one of `create-only`, `sync`, or `upsert-only`. ekp-helm sets `upsert-only`, the default before upstream 1.24.0 made this value required. |
 | externaldns.priorityClassName | string | `nil` | Priority class name for the `Pod`. |
 | externaldns.provider.name | string | `"aws"` | _ExternalDNS_ provider name; for the available providers and how to configure them see [README](https://github.com/kubernetes-sigs/external-dns/blob/master/charts/external-dns/README.md#providers). |
 | externaldns.provider.webhook.args | list | `[]` | Extra arguments to provide for the `webhook` container. |
@@ -81,13 +85,14 @@ Deploys external-dns and its monitoring
 | externaldns.provider.webhook.livenessProbe | object | See _values.yaml_ | [Liveness probe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) configuration for the `external-dns` container. |
 | externaldns.provider.webhook.readinessProbe | object | See _values.yaml_ | [Readiness probe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) configuration for the `webhook` container. |
 | externaldns.provider.webhook.resources | object | `{}` | [Resources](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) for the `webhook` container. |
-| externaldns.provider.webhook.securityContext | object | See _values.yaml_ | [Pod security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container) for the `webhook` container. |
+| externaldns.provider.webhook.securityContext | object | See _values.yaml_ | [Security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container) for the `webhook` container. |
 | externaldns.provider.webhook.service.port | int | `8080` | Webhook exposed HTTP port for the service. |
 | externaldns.provider.webhook.serviceMonitor | object | See _values.yaml_ | Optional [Service Monitor](https://prometheus-operator.dev/docs/operator/design/#servicemonitor) configuration for the `webhook` container. |
 | externaldns.rbac.additionalPermissions | list | `[]` | Additional rules to add to the `ClusterRole`. |
 | externaldns.rbac.create | bool | `true` | If `true`, create a `ClusterRole` & `ClusterRoleBinding` with access to the Kubernetes API. |
 | externaldns.readinessProbe | object | See _values.yaml_ | [Readiness probe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) configuration for the `external-dns` container. |
-| externaldns.registry | string | `"txt"` | Specify the registry for storing ownership and labels. Valid values are `txt`, `aws-sd`, `dynamodb` & `noop`. |
+| externaldns.registry | string | `"txt"` | Specify the registry for storing ownership and labels. Valid values are `txt`, `aws-sd`, `crd`, `dynamodb` & `noop`. |
+| externaldns.replicaCount | int | `1` | Number of replicas of the `external-dns` `Deployment`. external-dns does not support leader election, so this must be `0` or `1` to avoid duplicate or conflicting DNS record updates. Set to `0` to scale the `Deployment` down. |
 | externaldns.resources | object | `{}` | [Resources](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) for the `external-dns` container. |
 | externaldns.revisionHistoryLimit | int | `nil` | Specify the number of old `ReplicaSets` to retain to allow rollback of the `Deployment``. |
 | externaldns.secretConfiguration.data | object | `{}` | `Secret` data. |
@@ -96,6 +101,7 @@ Deploys external-dns and its monitoring
 | externaldns.secretConfiguration.subPath | string | `nil` | Sub-path for mounting the `Secret`, this can be templated. |
 | externaldns.securityContext | object | See _values.yaml_ | [Security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#set-the-security-context-for-a-container) for the `external-dns` container. |
 | externaldns.service.annotations | object | `{}` | Service annotations. |
+| externaldns.service.enabled | bool | `true` | If `true`, create a `Service` Kubernetes. |
 | externaldns.service.ipFamilies | list | `[]` | Service IP families (e.g. IPv4 and/or IPv6). |
 | externaldns.service.ipFamilyPolicy | string | `nil` | Service IP family policy. |
 | externaldns.service.port | int | `7979` | Service HTTP port. |
@@ -171,7 +177,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.5"
+    targetRevision: "0.1.6"
     chart: external-dns
     path: ''
     helm:
