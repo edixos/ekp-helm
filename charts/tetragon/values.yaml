@@ -128,7 +128,10 @@ tetragon:
   enabled: true
   imagePullSecrets: []
   # Tetragon agent settings
-  priorityClassName: ""
+  # -- Priority class of the Tetragon agent DaemonSet. The agent is a node local
+  # security sensor: while it is not running the node reports nothing, so it is
+  # scheduled in the same tier as the CNI.
+  priorityClassName: "system-node-critical"
   imagePullPolicy: IfNotPresent
   serviceAccount:
     create: true
@@ -170,7 +173,17 @@ tetragon:
       override: ~
       repository: quay.io/cilium/tetragon
       tag: v1.8.0
-    resources: {}
+    # -- Resources of the Tetragon agent container. The agent keeps its process
+    # cache (`processCacheSize`) and its BPF maps in memory, so memory scales with
+    # the number of processes on the node rather than with the request rate. Only
+    # memory is capped: a CPU limit would throttle the ring buffer reader and lose
+    # events.
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
     extraArgs: {}
     extraEnv: []
     # extraEnv:
@@ -309,9 +322,14 @@ tetragon:
     # -- Access Kubernetes API to associate Tetragon events with Kubernetes pods.
     enableK8sAPI: true
     # -- Enable Capabilities visibility in exec and kprobe events.
-    enableProcessCred: false
+    # Enabled by default here: without it an exec event does not say whether the
+    # process holds CAP_SYS_ADMIN, which is most of what makes the event useful
+    # for runtime security.
+    enableProcessCred: true
     # -- Enable Namespaces visibility in exec and kprobe events.
-    enableProcessNs: false
+    # Enabled by default here so events carry the namespaces of the process, which
+    # is how a container escape becomes visible.
+    enableProcessNs: true
     processAncestors:
       # -- Comma-separated list of process event types to enable ancestors for.
       # Supported event types are: base, kprobe, tracepoint, loader, uprobe, lsm, usdt. Unknown event types will be ignored.
@@ -581,7 +599,14 @@ tetragon:
   export:
     # "stdout". "" to disable.
     mode: "stdout"
-    resources: {}
+    # -- Resources of the export-stdout sidecar. It only tails the JSON export
+    # file and writes it to stdout, where the cluster log collector picks it up.
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        memory: 128Mi
     securityContext: {}
     # filenames defines list of files for fluentd to tail and export.
     filenames:
