@@ -1,0 +1,80 @@
+name: Backfill OCI Charts
+
+on:
+  workflow_dispatch:
+    inputs:
+      charts:
+        description: 'Chart releases to push to GHCR, space-separated, as <name>-<version> (e.g. "cilium-0.1.6 cnpg-0.1.7")'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  backfill:
+    name: Push chart releases to GHCR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Set up Helm
+        uses: azure/setup-helm@v4.3.0
+
+      - name: Login to GitHub Container Registry (GHCR)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: echo "${GH_TOKEN}" | helm registry login ghcr.io --username "${ACTOR}" --password-stdin
+
+      - name: Download chart releases and push them to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHARTS: ${{ inputs.charts }}
+          REPO: ${{ github.repository }}
+          OCI_REPO: oci://ghcr.io/${{ github.repository }}
+        run: |
+          max_attempts=5
+          failed=()
+          mkdir -p packages
+          for release in ${CHARTS}; do
+            if [[ ! "${release}" =~ ^[a-z0-9-]+-[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::warning::Skipping '${release}': expected <name>-<version>"
+              failed+=("${release}")
+              continue
+            fi
+            name="${release%-*}"
+            version="${release##*-}"
+
+            if helm show chart "${OCI_REPO}/${name}" --version "${version}" > /dev/null 2>&1; then
+              echo "${release} is already in GHCR, skipping"
+              continue
+            fi
+
+            if ! gh release download "${release}" --repo "${REPO}" --pattern "${release}.tgz" --dir packages --clobber; then
+              echo "::warning::Could not download ${release}.tgz from the ${release} release"
+              failed+=("${release}")
+              continue
+            fi
+
+            pushed=false
+            for attempt in $(seq 1 "$max_attempts"); do
+              echo "Pushing ${release} to GHCR (attempt ${attempt}/${max_attempts})..."
+              if helm push "packages/${release}.tgz" "${OCI_REPO}"; then
+                pushed=true
+                break
+              fi
+              if (( attempt < max_attempts )); then
+                sleep $(( attempt * 10 ))
+              fi
+            done
+            if [[ "${pushed}" != true ]]; then
+              echo "::warning::Giving up on ${release} after ${max_attempts} attempts"
+              failed+=("${release}")
+            fi
+          done
+          if (( ${#failed[@]} )); then
+            echo "::error::Not pushed to GHCR: ${failed[*]}"
+            exit 1
+          fi
