@@ -1097,6 +1097,25 @@ entries:
   cilium:
   - apiVersion: v2
     appVersion: 1.20.5
+    created: "2026-12-16T12:45:54.606931848Z"
+    dependencies:
+    - condition: cilium.enabled
+      name: cilium
+      repository: https://helm.cilium.io/
+      version: 1.20.5
+    description: A Helm chart for Kubernetes
+    digest: 6a0265917bd4f206d35d216a5a294dcb50157e416a49f4a784dc9a97f688ce98
+    maintainers:
+    - email: ilyas.abdellaoui21@gmail.com
+      name: ilyasabdellaoui
+      url: https://github.com/ilyasabdellaoui
+    name: cilium
+    type: application
+    urls:
+    - cilium-0.1.7.tgz
+    version: 0.1.7
+  - apiVersion: v2
+    appVersion: 1.20.5
     created: "2026-12-16T08:57:01.210757062Z"
     dependencies:
     - condition: cilium.enabled
@@ -2553,6 +2572,36 @@ entries:
     - https://edixos.github.io/ekp-helm/eso-0.1.0.tgz
     version: 0.1.0
   external-dns:
+  - apiVersion: v2
+    appVersion: 0.24.0
+    created: "2026-12-16T12:45:54.82969881Z"
+    dependencies:
+    - alias: externaldns
+      name: external-dns
+      repository: https://kubernetes-sigs.github.io/external-dns/
+      version: 1.24.0
+    - alias: workloadIdentity
+      name: gcp-workload-identity
+      repository: https://edixos.github.io/ekp-helm
+      tags:
+      - configConnector
+      version: 0.1.1
+    - alias: iamPolicyMembers
+      name: gcp-iam-policy-members
+      repository: https://edixos.github.io/ekp-helm
+      tags:
+      - configConnector
+      version: 0.1.2
+    description: Deploys external-dns and its monitoring
+    digest: 35370346c91aa0f787968500d660abe802a0d4b8c6573af727c1959e27bd5402
+    maintainers:
+    - email: ilyas.abdellaoui21@gmail.com
+      name: ilyasabdellaoui
+      url: https://github.com/ilyasabdellaoui
+    name: external-dns
+    urls:
+    - external-dns-0.1.6.tgz
+    version: 0.1.6
   - apiVersion: v2
     appVersion: 0.21.0
     created: "2026-08-15T12:48:23.706863948Z"
@@ -7720,4 +7769,4 @@ entries:
     urls:
     - zammad-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-16T08:57:04.935205602Z"
+generated: "2026-12-16T12:45:54.830031323Z"
