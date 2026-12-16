@@ -2756,7 +2756,7 @@ cilium:
       # @schema
       # -- The format string to use for laying out the log message metadata of Envoy. If specified, Envoy will use text format output.
       # This setting is mutually exclusive with envoy.log.format_json.
-      format: "[%Y-%m-%d %T.%e][%t][%l][%n] [%g:%  # ] %v"
+      format: "[%Y-%m-%d %T.%e][%t][%l][%n] [%g:%#] %v"
       # @schema
       # type: [null, object]
       # @schema

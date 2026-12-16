@@ -29,10 +29,8 @@ process_file() {
     
     # Fix inline comment spacing
     if [ "$FIX_COMMENTS" = "yes" ]; then
-        # Fix comment spacing on non-comment lines only
-        $SED -i '/^[ \t]*#/!s/\([^ \t]\)[ \t]*#/\1  #/g' "$file"
-        
-        # Fix missing space after # for both full-line and inline comments (e.g. #- -> # -)
+        # Fix missing space after # for both full-line and inline comments (e.g. #- -> # -).
+        # A '#' with no whitespace before it is part of a value in YAML, not a comment, so it is left alone.
         $SED -i 's/\(^[ \t]*#\|[ \t][ \t]*#\)\([^ \t#!]\)/\1 \2/g' "$file"
     fi
     

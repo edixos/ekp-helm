@@ -1,12 +1,12 @@
 dependencies:
 - name: external-dns
   repository: https://kubernetes-sigs.github.io/external-dns/
-  version: 1.21.1
+  version: 1.24.0
 - name: gcp-workload-identity
   repository: https://edixos.github.io/ekp-helm
   version: 0.1.1
 - name: gcp-iam-policy-members
   repository: https://edixos.github.io/ekp-helm
   version: 0.1.2
-digest: sha256:4ad4d4decd59d44eac9cdc745918d0539f0cdabe7d462f1b1dee0e3a2785e0c5
-generated: "2026-08-12T11:03:23.410728482Z"
+digest: sha256:b56179b06c3bb72c02fa5000accc1cebbc3f2c7653da14d4e058fb7629d15438
+generated: "2026-12-16T13:14:19.767888+01:00"

@@ -37,6 +37,11 @@ class HelmChartUpdater:
     def is_oci_repo(self, repo_url):
         """Check if a repository URL is OCI-based."""
         return repo_url.startswith('oci://')
+
+    @staticmethod
+    def is_vendored(dep):
+        """A dependency with no repository is vendored in the chart's charts/ folder and bumped by hand."""
+        return not (dep.get('repository') or '').strip()
         
     def run_command(self, cmd, cwd=None):
         try:
@@ -56,7 +61,7 @@ class HelmChartUpdater:
             return self.repo_cache[repo_url]
         
         clean_url = repo_url.replace('https://', '').replace('http://', '').rstrip('/')
-        repo_name = clean_url.split('/')[0].replace('.', '-').lower()
+        repo_name = re.sub(r'[^a-z0-9]+', '-', clean_url.lower()).strip('-')
         
         logger.info(f"Adding Helm repo {repo_name}: {repo_url}")
         if self.run_command(['helm', 'repo', 'add', repo_name, repo_url, '--force-update']):
@@ -83,6 +88,8 @@ class HelmChartUpdater:
             with open(chart_yaml_path) as f:
                 chart_data = yaml.load(f)
             for dep in chart_data.get('dependencies', []):
+                if self.is_vendored(dep):
+                    continue
                 repo_url = dep['repository']
                 dep_name = dep['name']
                 repo_name = self.repo_cache.get(repo_url)
@@ -176,6 +183,9 @@ class HelmChartUpdater:
         updated_deps = []
         
         for dep in chart_data['dependencies']:
+            if self.is_vendored(dep):
+                logger.info(f"Skipping vendored dependency {dep['name']} in {chart_name} (no repository, bump by hand)")
+                continue
             name = dep['name']
             current_version = dep['version']
             repo_url = dep['repository']
@@ -221,6 +231,7 @@ class HelmChartUpdater:
                             'name': name,
                             'alias': alias,
                             'version': latest_version,
+                            'from_version': current_version,
                             'repo_url': repo_url,
                             'repo_name': repo_name,
                             'is_oci': is_oci
@@ -250,7 +261,37 @@ class HelmChartUpdater:
                 logger.warning(f"Could not bump version for {chart_name}: non-numeric patch")
 
     # STEP 6: Update values.yaml with upstream defaults
+    @staticmethod
+    def _split_top_level_keys(block_lines, indentation):
+        """Split an alias block into {key: text lines} (each key keeps its leading comments), the key order, and trailing comment lines."""
+        key_re = re.compile(r'^ {%d}(?!-(\s|$))([^\s#][^:]*):' % indentation)
+        segments, order, current, pending = {}, [], None, []
+        for line in block_lines:
+            match = key_re.match(line)
+            if match:
+                current = match.group(2).strip().strip('"\'')
+                segments[current] = pending + [line]
+                order.append(current)
+                pending = []
+            elif line.strip().startswith('#') and len(line) - len(line.lstrip()) == indentation:
+                pending.append(line)
+            elif current is not None:
+                if pending:
+                    pending.append(line)
+                else:
+                    segments[current].append(line)
+        return segments, order, pending
+
     def _update_dependency_values(self, chart_path, updated_deps):
+        """Refresh each dependency's block in values.yaml with the new upstream defaults.
+
+        An explicit `<alias>: {}` is left alone: the chart chose not to mirror upstream defaults.
+        Top-level keys under the alias are kept as they are when:
+        - upstream does not define them (wrapper-specific settings such as an HTTPRoute or
+          ExternalSecrets): they are carried over after the upstream defaults;
+        - their value differs from the previous upstream version's default (a deliberate override,
+          such as a value upstream made required): they replace the new upstream default.
+        """
         values_path = os.path.join(chart_path, 'values.yaml')
         if not os.path.exists(values_path):
             with open(values_path, 'w') as f:
@@ -259,51 +300,107 @@ class HelmChartUpdater:
             with open(values_path, 'r') as f:
                 lines = f.readlines()
             for dep in updated_deps:
+                alias = dep['alias']
+                alias_re = re.compile(r'^%s:(\s*(#.*)?)?$' % re.escape(alias))
+                inline_re = re.compile(r'^%s:\s*\{\s*\}\s*(#.*)?$' % re.escape(alias))
+                alias_line_index = next((i for i, line in enumerate(lines)
+                                         if alias_re.match(line.rstrip()) or inline_re.match(line.rstrip())), -1)
+                if alias_line_index >= 0 and inline_re.match(lines[alias_line_index].rstrip()):
+                    logger.info(f"Keeping '{alias}: {{}}' in values.yaml as is (chart does not mirror upstream defaults)")
+                    continue
+
                 formatted_values = self._get_upstream_values(dep)
-                if not formatted_values: 
+                if not formatted_values:
                     continue
                 formatted_values = "\n".join(
                     line for line in formatted_values.splitlines()
                     if line.strip() not in ("---", "...")
                 )
-                alias = dep['alias']
-                alias_line_index = -1
-                end_index = -1
-                indentation = None
-                for i, line in enumerate(lines):
-                    stripped_line = line.rstrip()
-                    if stripped_line == f"{alias}:" or stripped_line.startswith(f"{alias}:"):
-                        alias_line_index = i
-                        if i+1 < len(lines) and lines[i+1].strip() and lines[i+1][0].isspace():
-                            indentation = len(lines[i+1]) - len(lines[i+1].lstrip())
-                        break                
-                if alias_line_index >= 0 and indentation is not None:
-                    end_index = len(lines)
-                    for i in range(alias_line_index + 1, len(lines)):
-                        if not lines[i].strip():
-                            continue
-                        if not lines[i].startswith(' ' * indentation):
-                            end_index = i
-                            break                
-                new_content = []
-                if alias_line_index >= 0:
-                    new_content.extend(lines[:alias_line_index+1])
-                    for value_line in formatted_values.split('\n'):
-                        new_content.append(f"{value_line}\n")
-                    new_content.extend(lines[end_index:])
-                else:
-                    new_content = lines
+                upstream_lines = [f"{line}\n" for line in formatted_values.split('\n')]
+
+                if alias_line_index < 0:
+                    new_content = list(lines)
                     if new_content and new_content[-1].strip():
                         new_content.append('\n')
                     new_content.append(f"{alias}:\n")
-                    for value_line in formatted_values.split('\n'):
-                        new_content.append(f"{value_line}\n")                
+                    new_content.extend(upstream_lines)
+                else:
+                    indentation, end_index = None, alias_line_index + 1
+                    for i in range(alias_line_index + 1, len(lines)):
+                        if not lines[i].strip():
+                            continue
+                        if lines[i][0].isspace():
+                            indentation = len(lines[i]) - len(lines[i].lstrip())
+                        break
+                    if indentation is not None:
+                        end_index = len(lines)
+                        for i in range(alias_line_index + 1, len(lines)):
+                            if lines[i].strip() and not lines[i].startswith(' ' * indentation):
+                                end_index = i
+                                break
+                        # Blank lines before the next top-level key stay outside the block.
+                        while end_index > alias_line_index + 1 and not lines[end_index - 1].strip():
+                            end_index -= 1
+
+                    block = upstream_lines
+                    if indentation is not None:
+                        current, order, _ = self._split_top_level_keys(lines[alias_line_index + 1:end_index], indentation)
+                        upstream, upstream_order, upstream_tail = self._split_top_level_keys(upstream_lines, 2)
+                        reindent = lambda seg: [f"  {line[indentation:]}" if line.strip() else line for line in seg]
+                        current_values = self._load_alias_values(lines, alias)
+                        previous_defaults = self._load_upstream_defaults(dep, dep.get('from_version'))
+                        block = []
+                        for key in upstream_order:
+                            overridden = (previous_defaults is not None and key in current_values
+                                          and current_values[key] != previous_defaults.get(key))
+                            if overridden:
+                                logger.info(f"Keeping {alias}.{key} in values.yaml (overrides the upstream default)")
+                                block.extend(reindent(current[key]))
+                            else:
+                                block.extend(upstream[key])
+                        block.extend(upstream_tail)
+                        for key in order:
+                            if key not in upstream:
+                                logger.info(f"Keeping {alias}.{key} in values.yaml (not an upstream value)")
+                                if block and block[-1].strip():
+                                    block.append('\n')
+                                block.extend(reindent(current[key]))
+                    new_content = lines[:alias_line_index] + [f"{alias}:\n"] + block + lines[end_index:]
+
                 with open(values_path, 'w') as f:
-                    f.writelines(new_content)                
+                    f.writelines(new_content)
                 lines = new_content
-                logger.info(f"Updated values for {dep['alias']}")
+                logger.info(f"Updated values for {alias}")
         except Exception as e:
             logger.error(f"Error updating values.yaml: {str(e)}")
+
+    @staticmethod
+    def _load_alias_values(lines, alias):
+        """Parsed values currently under `<alias>:` in values.yaml, or {}."""
+        try:
+            data = YAML(typ='safe').load(''.join(lines)) or {}
+            block = data.get(alias)
+            return block if isinstance(block, dict) else {}
+        except Exception as e:
+            logger.warning(f"Could not parse values.yaml to find overrides of {alias}: {e}")
+            return {}
+
+    def _load_upstream_defaults(self, dep, version):
+        """Parsed upstream default values of a dependency at a given version, or None."""
+        if not version:
+            return None
+        text = self._get_upstream_values({**dep, 'version': version})
+        if not text:
+            return None
+        try:
+            # run_command strips the final newline; restore it so a trailing block scalar parses
+            # the same as it does in values.yaml.
+            data = YAML(typ='safe').load('\n'.join(line[2:] if line.startswith('  ') else line
+                                                     for line in text.split('\n')) + '\n') or {}
+            return data if isinstance(data, dict) else None
+        except Exception as e:
+            logger.warning(f"Could not parse upstream defaults of {dep['name']} {version}: {e}")
+            return None
 
     def _get_upstream_values(self, dep):
         """Get upstream default values for a dependency (works for both OCI and HTTP)."""
@@ -749,7 +846,8 @@ class HelmChartUpdater:
             with open(chart_yaml_path) as f:
                 chart_data = yaml.load(f)
             for dep in chart_data.get('dependencies', []):
-                self.add_helm_repo(dep['repository'])
+                if not self.is_vendored(dep):
+                    self.add_helm_repo(dep['repository'])
 
         # Phase 2: Single bulk repo update
         self.update_all_repos()
