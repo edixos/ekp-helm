@@ -1,6 +1,6 @@
 dependencies:
 - name: kube-ovn-v2
   repository: https://kubeovn.github.io/kube-ovn/
-  version: v1.17.0
-digest: sha256:16a97be8632067c8dc8c9887b8ea8224145d405a853a6e6ef73131c32622230d
-generated: "2026-11-11T17:46:45.453989255Z"
+  version: v1.17.3
+digest: sha256:9476e58d0ef74f09e8c41b21e0240b2ca0cea865b4a1d6c01b840f5a13079ed1
+generated: "2026-12-10T00:42:11.897560715Z"

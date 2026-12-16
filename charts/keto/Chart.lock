@@ -1,6 +1,6 @@
 dependencies:
 - name: keto
   repository: https://k8s.ory.sh/helm/charts
-  version: 0.64.0
-digest: sha256:88e095b4d2e69bb8371086e53e5e02b686a94c502502cdb25b46dc85bab24937
-generated: "2026-09-30T16:21:44.257897497Z"
+  version: 0.65.0
+digest: sha256:a94ac1cac2e510d2fe20962a2ee6fe7d279017a6a44b5209ca3bde88f9e2bafe
+generated: "2026-12-10T00:41:31.18402456Z"

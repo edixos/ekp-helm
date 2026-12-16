@@ -1,6 +1,6 @@
 # hydra
 
-![Version: 0.1.4](https://img.shields.io/badge/Version-0.1.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v26.2.0](https://img.shields.io/badge/AppVersion-v26.2.0-informational?style=flat-square)
+![Version: 0.1.5](https://img.shields.io/badge/Version-0.1.5-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v26.2.0](https://img.shields.io/badge/AppVersion-v26.2.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://k8s.ory.sh/helm/charts | hydra(hydra) | 0.64.0 |
+| https://k8s.ory.sh/helm/charts | hydra(hydra) | 0.65.0 |
 
 ## Maintainers
 
@@ -65,8 +65,8 @@ A Helm chart for Kubernetes
 | hydra.deployment.autoscaling.behavior | object | `{}` | Set custom behavior https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/#configurable-scaling-behavior |
 | hydra.deployment.autoscaling.extraMetrics | list | `[]` | Add extraContainer container resource metrics https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/#container-resource-metrics |
 | hydra.deployment.customLivenessProbe | object | `{}` | Configure a custom livenessProbe. This overwrites the default object |
-| hydra.deployment.customReadinessProbe | object | `{}` | Configure a custom readinessProbe. This overwrites the default object |
-| hydra.deployment.customStartupProbe | object | `{}` | Configure a custom startupProbe. This overwrites the default object |
+| hydra.deployment.customReadinessProbe | object | `{}` | Configure a custom readinessProbe. This overwrites the default object. The default probe sends an HTTP GET to hydra.config.serve.admin.port on the pod IP, so it fails when serve.admin.host binds the admin API to 127.0.0.1 (e.g. behind a sidecar). Set this probe in that case. |
+| hydra.deployment.customStartupProbe | object | `{}` | Configure a custom startupProbe. This overwrites the default object. The default probe sends an HTTP GET to hydra.config.serve.admin.port on the pod IP, so it fails when serve.admin.host binds the admin API to 127.0.0.1 (e.g. behind a sidecar). Set this probe in that case. |
 | hydra.deployment.dnsConfig | object | `{}` | Configure pod dnsConfig. |
 | hydra.deployment.extraContainers | string | `""` | If you want to add extra sidecar containers. |
 | hydra.deployment.extraEnv | list | `[]` | Array of extra envs to be passed to the deployment. Kubernetes format is expected. Value is processed with Helm `tpl` - name: FOO   value: BAR |
@@ -115,7 +115,6 @@ A Helm chart for Kubernetes
 | hydra.global.podMetadata | object | `{"annotations":{},"labels":{}}` | Specify pod metadata, this metadata is added directly to the pod, and not higher objects |
 | hydra.global.podMetadata.annotations | object | `{}` | Extra pod level annotations |
 | hydra.global.podMetadata.labels | object | `{}` | Extra pod level labels |
-| hydra.httproutes | list | `[]` | Gateway API HTTPRoutes rendered by this chart (not part of the upstream chart). Each item: { name, namespace?, parentRefs, hostnames, rules }. Route only the public port: the admin API must never be exposed. |
 | hydra.hydra-maester.adminService.name | string | `""` | The service name value may need to be set if you use `fullnameOverride` for the parent chart |
 | hydra.hydra.automigration.customArgs | list | `[]` | Ability to override arguments of the entrypoint. Can be used in-depended of customCommand eg: - sleep 5;   - kratos |
 | hydra.hydra.automigration.customCommand | list | `[]` | Ability to override the entrypoint of the automigration container (e.g. to source dynamic secrets or export environment dynamic variables) |
@@ -192,7 +191,7 @@ A Helm chart for Kubernetes
 | hydra.secret.hashSumEnabled | bool | `true` | switch to false to prevent checksum annotations being maintained and propogated to the pods |
 | hydra.secret.nameOverride | string | `""` | Provide custom name of existing secret, or custom name of secret to be created |
 | hydra.secret.secretAnnotations | object | `{"helm.sh/hook":"pre-install, pre-upgrade","helm.sh/hook-delete-policy":"before-hook-creation","helm.sh/hook-weight":"0","helm.sh/resource-policy":"keep"}` | Annotations to be added to secret. Annotations are added only when secret is being created. Existing secret will not be modified. |
-| hydra.service.admin | object | `{"annotations":{},"enabled":true,"externalTrafficPolicy":"","internalTrafficPolicy":"","labels":{},"loadBalancerIP":"","metricsPath":"/admin/metrics/prometheus","name":"http","port":4445,"type":"ClusterIP"}` | Configures the Kubernetes service for the api port. |
+| hydra.service.admin | object | `{"annotations":{},"enabled":true,"externalTrafficPolicy":"","internalTrafficPolicy":"","labels":{},"loadBalancerIP":"","metricsPath":"/admin/metrics/prometheus","name":"http","port":4445,"targetPort":"http-admin","type":"ClusterIP"}` | Configures the Kubernetes service for the api port. |
 | hydra.service.admin.annotations | object | `{}` | If you do want to specify annotations, uncomment the following lines, adjust them as necessary, and remove the curly braces after 'annotations:'. |
 | hydra.service.admin.enabled | bool | `true` | En-/disable the service |
 | hydra.service.admin.externalTrafficPolicy | string | `""` | https://kubernetes.io/docs/reference/networking/virtual-ips/#traffic-policies |
@@ -201,8 +200,9 @@ A Helm chart for Kubernetes
 | hydra.service.admin.metricsPath | string | `"/admin/metrics/prometheus"` | Path to the metrics endpoint |
 | hydra.service.admin.name | string | `"http"` | The service port name. Useful to set a custom service port name if it must follow a scheme (e.g. Istio) |
 | hydra.service.admin.port | int | `4445` | The service port |
+| hydra.service.admin.targetPort | string | `"http-admin"` | The pod port the Service forwards to, as a port name or number. Set it to a port declared by a container in deployment.extraContainers to put a sidecar (e.g. an authenticating proxy) in front of this API. The admin ServiceMonitor then scrapes metricsPath through that sidecar too. |
 | hydra.service.admin.type | string | `"ClusterIP"` | The service type |
-| hydra.service.public | object | `{"annotations":{},"enabled":true,"externalTrafficPolicy":"","internalTrafficPolicy":"","labels":{},"loadBalancerIP":"","name":"http","port":4444,"type":"ClusterIP"}` | Configures the Kubernetes service for the proxy port. |
+| hydra.service.public | object | `{"annotations":{},"enabled":true,"externalTrafficPolicy":"","internalTrafficPolicy":"","labels":{},"loadBalancerIP":"","name":"http","port":4444,"targetPort":"http-public","type":"ClusterIP"}` | Configures the Kubernetes service for the proxy port. |
 | hydra.service.public.annotations | object | `{}` | If you do want to specify annotations, uncomment the following lines, adjust them as necessary, and remove the curly braces after 'annotations:'. |
 | hydra.service.public.enabled | bool | `true` | En-/disable the service |
 | hydra.service.public.externalTrafficPolicy | string | `""` | https://kubernetes.io/docs/reference/networking/virtual-ips/#traffic-policies |
@@ -210,6 +210,7 @@ A Helm chart for Kubernetes
 | hydra.service.public.loadBalancerIP | string | `""` | The load balancer IP |
 | hydra.service.public.name | string | `"http"` | The service port name. Useful to set a custom service port name if it must follow a scheme (e.g. Istio) |
 | hydra.service.public.port | int | `4444` | The service port |
+| hydra.service.public.targetPort | string | `"http-public"` | The pod port the Service forwards to, as a port name or number. Set it to a port declared by a container in deployment.extraContainers to put a sidecar (e.g. an authenticating proxy) in front of this API. |
 | hydra.service.public.type | string | `"ClusterIP"` | The service type |
 | hydra.serviceMonitor.enabled | bool | `false` | switch to true to enable creating the ServiceMonitor |
 | hydra.serviceMonitor.labels | object | `{}` | Provide additionnal labels to the ServiceMonitor ressource metadata |
@@ -224,7 +225,7 @@ A Helm chart for Kubernetes
 | hydra.test.labels | object | `{}` | Provide additional labels to the test pod |
 | hydra.watcher.automountServiceAccountToken | bool | `true` |  |
 | hydra.watcher.enabled | bool | `false` |  |
-| hydra.watcher.image | string | `"oryd/k8s-toolbox:v0.0.10"` |  |
+| hydra.watcher.image | string | `"oryd/k8s-toolbox:v0.0.11"` |  |
 | hydra.watcher.mountFile | string | `""` | Path to mounted file, which wil be monitored for changes. eg: /etc/secrets/my-secret/foo |
 | hydra.watcher.podMetadata | object | `{"annotations":{},"labels":{}}` | Specify pod metadata, this metadata is added directly to the pod, and not higher objects |
 | hydra.watcher.podMetadata.annotations | object | `{}` | Extra pod level annotations |
@@ -266,7 +267,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.4"
+    targetRevision: "0.1.5"
     chart: hydra
     path: ''
     helm:

@@ -60,6 +60,8 @@ vmstack:
     clusterLabel: cluster
     # -- Global license configuration
     license:
+      # Set to `true` to accept the [ESA](https://victoriametrics.com/legal/esa/) and run enterprise images without a license key.
+      acceptEULA: false
       key: ""
       keyRef: {}
       # name: secret-license
@@ -82,15 +84,15 @@ vmstack:
     # renovate-tracked tags/appVersion below.
     versions:
       # renovate: image=victoriametrics/victoria-metrics
-      metrics: v1.156.0
+      metrics: v1.158.0
       # renovate: image=victoriametrics/victoria-logs
-      logs: v1.53.0
+      logs: v1.55.0
       # renovate: image=victoriametrics/victoria-traces
       traces: v0.13.0
       # renovate: image=victoriametrics/vmanomaly
       anomaly: v1.32.0
       # renovate: image=prom/alertmanager
-      alertmanager: v0.34.2
+      alertmanager: v0.35.0
   # -- Override chart name
   nameOverride: ""
   # -- Resource full name override
@@ -201,6 +203,50 @@ vmstack:
         enabled: '{{ .Values.kubeProxy.enabled }}'
       scheduler:
         enabled: '{{ .Values.kubeScheduler.enabled }}'
+      k8s-resources-multicluster:
+        enabled: '{{ dig "multicluster" .Values.grafana.sidecar.dashboards.multicluster .Values.syncJob }}'
+      apiserver:
+        enabled: false
+      k8s-resources-cluster:
+        enabled: false
+      k8s-resources-namespace:
+        enabled: false
+      k8s-resources-node:
+        enabled: false
+      k8s-resources-nodes-overview:
+        enabled: false
+      k8s-resources-pod:
+        enabled: false
+      k8s-resources-windows-cluster:
+        enabled: false
+      k8s-resources-windows-namespace:
+        enabled: false
+      k8s-resources-windows-pod:
+        enabled: false
+      k8s-resources-workload:
+        enabled: false
+      k8s-resources-workloads-namespace:
+        enabled: false
+      k8s-windows-cluster-rsrc-use:
+        enabled: false
+      k8s-windows-node-rsrc-use:
+        enabled: false
+      node-cluster-rsrc-use:
+        enabled: false
+      node-rsrc-use:
+        enabled: false
+      nodes:
+        enabled: false
+      nodes-aix:
+        enabled: false
+      nodes-darwin:
+        enabled: false
+      persistentvolumesusage:
+        enabled: false
+      prometheus:
+        enabled: false
+      prometheus-remote-write:
+        enabled: false
     # -- Dashboard sources. Set enabled: false on any entry to disable it. Add new keys to extend.
     sources:
       victoriatraces-cluster:
@@ -265,7 +311,7 @@ vmstack:
     enabled: true
     image:
       repository: ghcr.io/victoriametrics/sync-job
-      tag: v0.0.18
+      tag: v0.0.19
       pullPolicy: IfNotPresent
     # -- Image pull secrets for the sync-job Pod. Needed when `image.repository` points at a
     # private registry. Falls back to `global.imagePullSecrets` when not set.
@@ -1863,6 +1909,14 @@ vmstack:
     enabled: true
     # -- Controls whether VMAlert should use VMAgent or VMInsert as a target for remotewrite
     remoteWriteVMAgent: false
+    # -- (object) Settings added to every notifier generated for the chart's alertmanager, e.g. `tlsConfig` or `basicAuth`.
+    # Allowed values described [here](https://docs.victoriametrics.com/operator/api/#vmalertnotifierspec). Not supported with `additionalNotifierConfigs`
+    notifierConfig: {}
+    # tlsConfig:
+    #   ca:
+    #     secret:
+    #       name: alertmanager-ca
+    #       key: ca.crt
     # -- (object) Full spec for VMAlert CRD. Allowed values described [here](https://docs.victoriametrics.com/operator/api/#vmalertspec)
     spec:
       port: "8080"
@@ -2189,9 +2243,6 @@ vmstack:
     service:
       labels:
         jobLabel: node-exporter
-    extraArgs:
-      - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|var/lib/docker/.+|var/lib/kubelet/.+)($|/)
-      - --collector.filesystem.fs-types-exclude=^(autofs|binfmt_misc|bpf|cgroup2?|configfs|debugfs|devpts|devtmpfs|fusectl|hugetlbfs|iso9660|mqueue|nsfs|overlay|proc|procfs|pstore|rpc_pipefs|securityfs|selinuxfs|squashfs|erofs|sysfs|tracefs)$
     # -- Node Exporter VM scrape config
     vmScrape:
       # whether we should create a service scrape resource for node-exporter

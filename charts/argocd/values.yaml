@@ -142,6 +142,8 @@ argocd:
       create: true
       # -- Default deny all ingress traffic
       defaultDenyIngress: false
+      # -- Namespace selector for metrics
+      metricsNamespaceSelector: {}
 
     # -- Default priority class for all components
     priorityClassName: ""
@@ -534,6 +536,9 @@ argocd:
       # -- Known hosts to be added to the known host list by default.
       # @default -- See [values.yaml]
       knownHosts: |
+        [altssh.bitbucket.org]:443 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBPIQmuzMBuKdWeF4+a2sjSSpBK0iqitSQ+5BM9KhpexuGt20JpTVM7u5BDZngncgrqDMbWdxMWWOGtZ9UgbqgZE=
+        [altssh.bitbucket.org]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIazEu89wgQZ4bqs3d63QSMzYVa0MuJ2e2gKTKqu+UUO
+        [altssh.bitbucket.org]:443 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDQeJzhupRu0u0cdegZIa8e86EG2qOCsIsD1Xw0xSeiPDlCr7kq97NLmMbpKTX6Esc30NuoqEEHCuc7yWtwp8dI76EEEB1VqY9QJq6vk+aySyboD5QF61I/1WeTwu+deCbgKMGbUijeXhtfbxSxm6JwGrXrhBdofTsbKRUsrN1WoNgUa8uqN1Vx6WAJw1JHPhglEGGHea6QICwJOAr/6mrui/oB7pkaWKHj3z7d1IC4KWLtY47elvjbaTlkN04Kc/5LFEirorGYVbt15kAUlqGM65pk6ZBxtaO3+30LVlORZkxOh+LKL/BvbZ/iRNhItLqNyieoQj/uh/7Iv4uyH/cV/0b4WDSd3DptigWq84lJubb9t/DnZlrJazxyDCulTmKdOR7vs9gMTo+uoIrPSb8ScTtvw65+odKAlBj59dhnVp9zd7QUojOpXlL62Aw56U4oO+FALuevvMjiWeavKhJqlR7i5n9srYcrNV7ttmDw7kf/97P5zauIhxcjX+xHv4M=
         [ssh.github.com]:443 ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
         [ssh.github.com]:443 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
         [ssh.github.com]:443 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
@@ -975,6 +980,13 @@ argocd:
     containerPorts:
       # -- Metrics container port
       metrics: 8082
+
+    ## Application controller headless service configuration
+    service:
+      # -- Application controller service annotations
+      annotations: {}
+      # -- Application controller service labels
+      labels: {}
 
     # -- Host Network for application controller pods
     hostNetwork: false
@@ -1698,7 +1710,7 @@ argocd:
         # -- Repository to use for the redis-exporter
         repository: ghcr.io/oliver006/redis_exporter
         # -- Tag to use for the redis-exporter
-        tag: v1.97.0
+        tag: v1.99.0
         # -- Image pull policy for the redis-exporter
         # @default -- `""` (defaults to global.image.imagePullPolicy)
         imagePullPolicy: ""
@@ -1901,7 +1913,7 @@ argocd:
     terminationGracePeriodSeconds: 30
 
     # -- Automount API credentials for the Service Account into the pod.
-    automountServiceAccountToken: true
+    automountServiceAccountToken: false
 
     serviceAccount:
       # -- Create a service account for the redis pod
@@ -1991,7 +2003,7 @@ argocd:
       # -- Repository to use for the redis-exporter
       image: ghcr.io/oliver006/redis_exporter
       # -- Tag to use for the redis-exporter
-      tag: v1.97.0
+      tag: v1.99.0
     persistentVolume:
       # -- Configures persistence on Redis nodes
       enabled: false
@@ -3581,7 +3593,8 @@ argocd:
       rules: []
 
     # -- Automount API credentials for the Service Account into the pod.
-    automountServiceAccountToken: true
+    # Always mounted when `repoServer.rbac` is not empty or `repoServer.clusterRoleRules.enabled` is true.
+    automountServiceAccountToken: false
 
     ## Repo server service account
     ## If create is set to true, make sure to uncomment the name and update the rbac section below
@@ -3595,7 +3608,7 @@ argocd:
       # -- Labels applied to created service account
       labels: {}
       # -- Automount API credentials for the Service Account
-      automountServiceAccountToken: true
+      automountServiceAccountToken: false
 
     # -- Repo server rbac rules
     rbac: []
@@ -4487,9 +4500,13 @@ argocd:
       # -- Whether helm chart creates notifications controller config map
       create: true
 
-    ## Enable this and set the rules: to whatever custom rules you want for the Cluster Role resource.
-    ## Defaults to off
+    ## Create a ClusterRole and ClusterRoleBinding for the notifications controller.
+    ## It is created automatically when `configs.params.application\.namespaces` or
+    ## `configs.params.notificationscontroller\.selfservice\.enabled` is enabled, or when custom rules are set.
+    ## Defaults to off otherwise, so the controller only gets namespace-scoped permissions.
     clusterRoleRules:
+      # -- Create the notifications controller's ClusterRole and ClusterRoleBinding when no automatic condition applies
+      enabled: false
       # -- List of custom rules for the notifications controller's ClusterRole resource
       rules: []
 

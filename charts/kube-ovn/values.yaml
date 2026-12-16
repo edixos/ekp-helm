@@ -69,7 +69,7 @@ kube-ovn:
     images:
       kubeovn:
         repository: kube-ovn
-        tag: v1.17.0
+        tag: v1.17.3
 
   # -- Image configuration.
   # @section -- Global parameters
@@ -293,6 +293,9 @@ kube-ovn:
     # -- Enable Kube-OVN nftable share DNAT based loadbalancer services on vpc nat gateway. Mutually exclusive with enableLoadbalancerService.
     # @section -- Opt-in/out Features
     enableGwNftableLoadbalancerService: false
+    # -- Enable fallback to the legacy MAC learning mode.
+    # @section -- Opt-in/out Features
+    enableMacLearningFallback: true
     # -- Enable ClusterIP services through nftable share DNAT on a VPC NAT gateway. Mutually exclusive with enableLoadbalancer.
     # @section -- Opt-in/out Features
     enableGwNftableServiceClusterIp: false
@@ -308,6 +311,9 @@ kube-ovn:
     # -- Enable TProxy
     # @section -- Opt-in/out Features
     enableTproxy: false
+    # -- Enable the NetworkManager helper, which sets ProviderNetwork NICs unmanaged as root. When disabled, cni-server does not use NetworkManager
+    # @section -- Opt-in/out Features
+    enableNmHelper: false
     # -- Enable periodic ovn-controller recompute
     # @section -- Opt-in/out Features
     enableRecompute: false
@@ -326,10 +332,13 @@ kube-ovn:
     # -- Allow a /32 address to be selected as the tunnel source (required on clouds that assign /32 to the host interface)
     # @section -- Opt-in/out Features
     enableHostTunnelSrc: false
+    # -- Enable NOTRACK for overlay tunnel traffic to avoid connection tracking overhead
+    # @section -- Opt-in/out Features
+    enableTunnelNotrack: true
 
     ENABLE_BIND_LOCAL_IP: true
     LS_DNAT_MOD_DL_DST: true
-    LS_CT_SKIP_DST_LPORT_IPS: true
+    LS_CT_SKIP_DST_LPORT_IPS: false
     ENABLE_ANP: false
     ENABLE_DNS_NAME_RESOLVER: false
     SET_GENEVE_TX_OFF: false
@@ -517,7 +526,7 @@ kube-ovn:
       repository: docker.io/kubeovn/vpc-nat-gateway
       # -- Image tag.
       # @section -- NAT gateways configuration
-      tag: v1.17.0
+      tag: v1.17.3
       # -- Image pull policy.
       # @section -- NAT gateways configuration
       pullPolicy: IfNotPresent
@@ -534,7 +543,7 @@ kube-ovn:
         repository: docker.io/kubeovn/kube-ovn
         # -- Image tag.
         # @section -- NAT gateways configuration
-        tag: v1.17.0
+        tag: v1.17.3
         # -- Image pull policy.
         # @section -- NAT gateways configuration
         pullPolicy: IfNotPresent
@@ -733,7 +742,7 @@ kube-ovn:
         pullPolicy: ""
       # -- DPDK image tag.
       # @section -- OVS/OVN daemons configuration
-      tag: v1.17.0
+      tag: v1.17.3-dpdk
       # -- Affinity for the ovs-ovn-dpdk DaemonSet.
       # @section -- OVS/OVN daemons configuration
       affinity: {}

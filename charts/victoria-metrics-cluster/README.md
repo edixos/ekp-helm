@@ -1,6 +1,6 @@
 # victoria-metrics-cluster
 
-![Version: 0.1.6](https://img.shields.io/badge/Version-0.1.6-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.156.0](https://img.shields.io/badge/AppVersion-v1.156.0-informational?style=flat-square)
+![Version: 0.1.7](https://img.shields.io/badge/Version-0.1.7-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.158.0](https://img.shields.io/badge/AppVersion-v1.158.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://victoriametrics.github.io/helm-charts/ | vmcluster(victoria-metrics-cluster) | 0.55.0 |
+| https://victoriametrics.github.io/helm-charts/ | vmcluster(victoria-metrics-cluster) | 0.57.0 |
 
 ## Maintainers
 
@@ -62,6 +62,7 @@ VictoriaMetrics in cluster mode (vmselect / vminsert / vmstorage / vmauth), pack
 | vmcluster.serviceAccount.create | bool | `true` | Specifies whether a service account should be created |
 | vmcluster.serviceAccount.extraLabels | object | `{}` | Service account labels |
 | vmcluster.serviceAccount.name | string | `nil` | The name of the service account to use. If not set and create is true, a name is generated using the fullname template |
+| vmcluster.useLegacyNaming | bool | `true` | Use release-name based resource names and labels. Kept `true` by default for compatibility with existing deployments, changing it recreates workloads. Set to `false` for new deployments to use VictoriaMetrics operator naming (e.g. `vminsert-<release>`) and simplify future migration to operator-managed resources. |
 | vmcluster.vmauth.affinity | object | `{}` | Pod affinity |
 | vmcluster.vmauth.annotations | object | `{}` | VMAuth annotations |
 | vmcluster.vmauth.command | list | `[]` | Override default container command. Use when the VictoriaMetrics binary is available at a custom path |
@@ -516,7 +517,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.6"
+    targetRevision: "0.1.7"
     chart: victoria-metrics-cluster
     path: ''
     helm:
