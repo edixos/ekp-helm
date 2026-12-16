@@ -1,6 +1,6 @@
 # zammad
 
-![Version: 0.1.4](https://img.shields.io/badge/Version-0.1.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 7.2.2-0023](https://img.shields.io/badge/AppVersion-7.2.2--0023-informational?style=flat-square)
+![Version: 0.1.5](https://img.shields.io/badge/Version-0.1.5-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 7.2.2-0023](https://img.shields.io/badge/AppVersion-7.2.2--0023-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -92,9 +92,9 @@ Zammad helpdesk, wired to an externally managed PostgreSQL and the platform Gate
 | zammad.secrets.elasticsearch.secretKey | string | `"password"` |  |
 | zammad.secrets.elasticsearch.secretName | string | `"elastic-credentials"` |  |
 | zammad.secrets.elasticsearch.useExisting | bool | `false` |  |
-| zammad.secrets.postgresql.secretKey | string | `"postgresql-pass"` |  |
-| zammad.secrets.postgresql.secretName | string | `"postgresql-pass"` |  |
-| zammad.secrets.postgresql.useExisting | bool | `false` |  |
+| zammad.secrets.postgresql.secretKey | string | `"password"` |  |
+| zammad.secrets.postgresql.secretName | string | `"zammad-db"` |  |
+| zammad.secrets.postgresql.useExisting | bool | `true` |  |
 | zammad.secrets.redis.secretKey | string | `"redis-password"` |  |
 | zammad.secrets.redis.secretName | string | `"redis-pass"` |  |
 | zammad.secrets.redis.sentinel.secretKey | string | `"redis-sentinel-password"` |  |
@@ -126,9 +126,9 @@ Zammad helpdesk, wired to an externally managed PostgreSQL and the platform Gate
 | zammad.zammadConfig.cronJob.reindex.suspend | bool | `true` |  |
 | zammad.zammadConfig.customVolumeMounts | string | `nil` |  |
 | zammad.zammadConfig.customVolumes | string | `nil` |  |
-| zammad.zammadConfig.elasticsearch.enabled | bool | `true` |  |
+| zammad.zammadConfig.elasticsearch.enabled | bool | `false` |  |
 | zammad.zammadConfig.elasticsearch.host | string | `"external-elasticsearch-host"` |  |
-| zammad.zammadConfig.elasticsearch.initialisation | bool | `true` |  |
+| zammad.zammadConfig.elasticsearch.initialisation | bool | `false` |  |
 | zammad.zammadConfig.elasticsearch.pass | string | `""` |  |
 | zammad.zammadConfig.elasticsearch.port | int | `9200` |  |
 | zammad.zammadConfig.elasticsearch.reindex | bool | `false` |  |
@@ -171,7 +171,8 @@ Zammad helpdesk, wired to an externally managed PostgreSQL and the platform Gate
 | zammad.zammadConfig.initContainers.zammad.securityContext.privileged | bool | `false` |  |
 | zammad.zammadConfig.initContainers.zammad.securityContext.readOnlyRootFilesystem | bool | `true` |  |
 | zammad.zammadConfig.initJob.affinity | object | `{}` |  |
-| zammad.zammadConfig.initJob.annotations | object | `{}` |  |
+| zammad.zammadConfig.initJob.annotations."argocd.argoproj.io/hook" | string | `"PreSync"` |  |
+| zammad.zammadConfig.initJob.annotations."argocd.argoproj.io/hook-delete-policy" | string | `"BeforeHookCreation"` |  |
 | zammad.zammadConfig.initJob.enabled | bool | `true` |  |
 | zammad.zammadConfig.initJob.nodeSelector | object | `{}` |  |
 | zammad.zammadConfig.initJob.podAnnotations | object | `{}` |  |
@@ -214,11 +215,11 @@ Zammad helpdesk, wired to an externally managed PostgreSQL and the platform Gate
 | zammad.zammadConfig.nginx.topologySpreadConstraints | list | `[]` |  |
 | zammad.zammadConfig.nginx.trustedProxies | list | `[]` |  |
 | zammad.zammadConfig.nginx.websocketExtraHeaders | list | `[]` |  |
-| zammad.zammadConfig.postgresql.db | string | `"zammad_production"` |  |
-| zammad.zammadConfig.postgresql.enabled | bool | `true` |  |
-| zammad.zammadConfig.postgresql.host | string | `"zammad-postgresql"` |  |
+| zammad.zammadConfig.postgresql.db | string | `"zammad"` |  |
+| zammad.zammadConfig.postgresql.enabled | bool | `false` |  |
+| zammad.zammadConfig.postgresql.host | string | `""` |  |
 | zammad.zammadConfig.postgresql.options | string | `"pool=50"` |  |
-| zammad.zammadConfig.postgresql.pass | string | `"zammad"` |  |
+| zammad.zammadConfig.postgresql.pass | string | `""` |  |
 | zammad.zammadConfig.postgresql.port | int | `5432` |  |
 | zammad.zammadConfig.postgresql.user | string | `"zammad"` |  |
 | zammad.zammadConfig.railsserver.affinity | object | `{}` |  |
@@ -329,7 +330,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.4"
+    targetRevision: "0.1.5"
     chart: zammad
     path: ''
     helm:
