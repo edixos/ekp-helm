@@ -2,7 +2,7 @@ apiVersion: v2
 name: zammad
 description: Zammad helpdesk, wired to an externally managed PostgreSQL and the platform Gateway
 type: application
-version: 0.1.4
+version: 0.1.5
 appVersion: "7.2.2-0023"
 dependencies:
   - name: zammad
