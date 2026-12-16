@@ -1,6 +1,6 @@
 # cnpg
 
-![Version: 0.1.7](https://img.shields.io/badge/Version-0.1.7-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.30.2](https://img.shields.io/badge/AppVersion-1.30.2-informational?style=flat-square)
+![Version: 0.1.8](https://img.shields.io/badge/Version-0.1.8-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.31.0](https://img.shields.io/badge/AppVersion-1.31.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://cloudnative-pg.github.io/charts | cnpg(cloudnative-pg) | 0.29.2 |
+| https://cloudnative-pg.github.io/charts | cnpg(cloudnative-pg) | 0.30.0 |
 
 ## Description
 
@@ -62,6 +62,11 @@ A Helm chart for Kubernetes
 | cnpg.namespaceOverride | string | `""` |  |
 | cnpg.nodeSelector | object | `{}` | Nodeselector for the operator to be installed. |
 | cnpg.podAnnotations | object | `{}` | Annotations to be added to the pod. |
+| cnpg.podDisruptionBudget | object | `{"enabled":false,"maxUnavailable":null,"minAvailable":1,"unhealthyPodEvictionPolicy":""}` | Pod disruption budget for the operator. Exactly one of `minAvailable` or `maxUnavailable` must be set when enabled. This does not configure the disruption budgets managed by CloudNativePG for database clusters. |
+| cnpg.podDisruptionBudget.enabled | bool | `false` | Specifies whether the pod disruption budget should be created. |
+| cnpg.podDisruptionBudget.maxUnavailable | string | `nil` | Maximum number or percentage of operator pods that may be unavailable. Mutually exclusive with `minAvailable`. |
+| cnpg.podDisruptionBudget.minAvailable | int | `1` | Minimum number or percentage of operator pods that must remain available. Mutually exclusive with `maxUnavailable`. |
+| cnpg.podDisruptionBudget.unhealthyPodEvictionPolicy | string | `""` | Policy for evicting unhealthy operator pods. An empty value uses the Kubernetes default (`IfHealthyBudget`). |
 | cnpg.podLabels | object | `{}` | Labels to be added to the pod. |
 | cnpg.podSecurityContext | object | `{"runAsNonRoot":true,"seccompProfile":{"type":"RuntimeDefault"}}` | Security Context for the whole pod. |
 | cnpg.priorityClassName | string | `""` | Priority indicates the importance of a Pod relative to other Pods. |
@@ -110,7 +115,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.7"
+    targetRevision: "0.1.8"
     chart: cnpg
     path: ''
     helm:
