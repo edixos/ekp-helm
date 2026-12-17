@@ -59,9 +59,13 @@ zammad:
       secretKey: password
       secretName: elastic-credentials
     postgresql:
-      useExisting: false
-      secretKey: postgresql-pass
-      secretName: postgresql-pass
+      # ekp-helm: the database password is never rendered into a Secret by this
+      # chart. It is synced from Secret Manager by the `externalSecrets` entry
+      # below, which is also what the CNPG managed role reads — one remote
+      # value, two namespaces, so the role and the client cannot drift apart.
+      useExisting: true
+      secretKey: password
+      secretName: zammad-db
     redis:
       useExisting: false
       secretKey: redis-password
@@ -95,14 +99,20 @@ zammad:
 
   zammadConfig:
     elasticsearch:
+      # ekp-helm: off in every profile. Elasticsearch only powers Zammad's
+      # full-text search over tickets; it costs more memory than the rest of the
+      # stack combined and the helpdesk works without it. `initialisation` has to
+      # go off with it — left on, the init job blocks waiting for a cluster that
+      # was never deployed. Upstream 18+ would otherwise deploy an ECK
+      # `Elasticsearch` resource, which needs the ECK operator.
       # enable/disable the bundled elasticsearch (ECK) chart dependency
-      enabled: true
+      enabled: false
       # host, user and pass are only used when zammadConfig.elasticsearch.enabled is
       # false (i.e. when connecting to an external Elasticsearch service). For the
       # bundled ECK Elasticsearch, the host, the "elastic" user and the operator-
       # generated password are resolved automatically and these values are ignored.
       host: external-elasticsearch-host
-      initialisation: true
+      initialisation: false
       pass: ""
       port: 9200
       reindex: false
@@ -218,15 +228,21 @@ zammad:
         #      app.kubernetes.io/name: zammad
 
     postgresql:
+      # ekp-helm: never the bundled subchart. Zammad shares the platform's
+      # CloudNativePG cluster, so `host` is the CNPG `-rw` Service and the
+      # database, role and password are owned by the cnpg release — see the
+      # `databases` / `externalSecrets` entries in gitops infra values. Set
+      # `host` per environment; there is no sane default for it.
       # enable/disable postgresql chart dependency
-      enabled: true
+      enabled: false
       # needs to be the same as the postgres.auth.database
-      db: zammad_production
+      db: zammad
       # Host of an external PostgreSQL server, only used when enabled is false.
       #   When the subchart is enabled, the host is derived from the release name instead.
-      host: zammad-postgresql
-      # needs to be the same as the postgres.auth.password
-      pass: "zammad"
+      host: ""
+      # ekp-helm: unused — secrets.postgresql.useExisting is true, so the password
+      # comes from the `zammad-db` Secret and this value is never rendered.
+      pass: ""
       port: 5432
       # needs to be the same as the postgres.auth.username
       user: zammad
@@ -583,7 +599,18 @@ zammad:
       enabled: true
       # specify how long after finish pods are deleted
       ttlSecondsAfterFinished: 300
-      annotations: {}
+      # ekp-helm: PreSync rather than the default plain resource. Zammad's Rails
+      # containers start with RAILS_CHECK_PENDING_MIGRATIONS=true and refuse to
+      # boot while a migration is outstanding, so the schema has to be current
+      # *before* the new Deployments roll — which is exactly what PreSync means.
+      # BeforeHookCreation deletes the completed Job from the previous sync;
+      # without it the second sync finds an immutable, already-Complete Job and
+      # the migrations silently never run. (Upstream 18 removed `randomName`: the
+      # Job is now always named `<release>-init-<revision>`, i.e. `-init-1` under
+      # Argo CD, and these annotations are what re-run it on every sync.)
+      annotations:
+        argocd.argoproj.io/hook: PreSync
+        argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
       # my-annotation: "value"
       podLabels: {}
         # my-label: "value"

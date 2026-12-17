@@ -1,6 +1,6 @@
 # tetragon
 
-![Version: 0.1.11](https://img.shields.io/badge/Version-0.1.11-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.8.0](https://img.shields.io/badge/AppVersion-1.8.0-informational?style=flat-square)
+![Version: 0.1.12](https://img.shields.io/badge/Version-0.1.12-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.8.0](https://img.shields.io/badge/AppVersion-1.8.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -57,7 +57,8 @@ Tetragon runtime security packaged for the Edixos Kubernetes Platform. Wraps the
 | tetragon.daemonSetLabelsOverride | object | `{}` |  |
 | tetragon.dnsPolicy | string | `"Default"` | DNS policy for Tetragon pods.  https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/#pod-s-dns-policy |
 | tetragon.enabled | bool | `true` |  |
-| tetragon.export | object | `{"filenames":["tetragon.log"],"mode":"stdout","resources":{},"securityContext":{},"stdout":{"argsOverride":[],"commandOverride":[],"enabledArgs":true,"enabledCommand":true,"envFromSecrets":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"image":{"override":null,"repository":"quay.io/cilium/hubble-export-stdout","tag":"v1.1.1"}}}` | Tetragon events export settings |
+| tetragon.export | object | `{"filenames":["tetragon.log"],"mode":"stdout","resources":{"limits":{"memory":"128Mi"},"requests":{"cpu":"25m","memory":"64Mi"}},"securityContext":{},"stdout":{"argsOverride":[],"commandOverride":[],"enabledArgs":true,"enabledCommand":true,"envFromSecrets":[],"extraEnv":[],"extraEnvFrom":[],"extraVolumeMounts":[],"image":{"override":null,"repository":"quay.io/cilium/hubble-export-stdout","tag":"v1.1.1"}}}` | Tetragon events export settings |
+| tetragon.export.resources | object | `{"limits":{"memory":"128Mi"},"requests":{"cpu":"25m","memory":"64Mi"}}` | Resources of the export-stdout sidecar. It only tails the JSON export file and writes it to stdout, where the cluster log collector picks it up. |
 | tetragon.export.stdout.envFromSecrets | list | `[]` | A simplified way to add secret references to envFrom. Can be specified either as a string (just the secret name) or as an object with additional parameters. Example: envFromSecrets:   - my-simple-secret   - name: my-optional-secret     optional: true |
 | tetragon.export.stdout.extraEnv | list | `[]` | Extra environment variables to add to the export-stdout container. Example: extraEnv:   - name: FOO     value: bar   - name: SECRET_KEY     valueFrom:       secretKeyRef:         name: my-secret         key: secret-key |
 | tetragon.export.stdout.extraEnvFrom | list | `[]` | Extra envFrom sources to add to the export-stdout container. This allows adding any type of envFrom source (configMapRef, secretRef, etc.). Example: extraEnvFrom:   - configMapRef:       name: my-config-map   - secretRef:       name: my-secret       optional: true |
@@ -73,7 +74,7 @@ Tetragon runtime security packaged for the Edixos Kubernetes Platform. Wraps the
 | tetragon.podLabels | object | `{}` |  |
 | tetragon.podLabelsOverride | object | `{}` |  |
 | tetragon.podSecurityContext | object | `{}` |  |
-| tetragon.priorityClassName | string | `""` |  |
+| tetragon.priorityClassName | string | `"system-node-critical"` | Priority class of the Tetragon agent DaemonSet. The agent is a node local security sensor: while it is not running the node reports nothing, so it is scheduled in the same tier as the CNI. |
 | tetragon.rthooks | object | `{"annotations":{},"enabled":false,"exportLogs":{"enabled":true,"resources":{}},"extraHookArgs":{},"extraLabels":{},"extraVolumeMounts":[],"failAllowNamespaces":"","failAllowNamespacesRegex":[],"image":{"override":null,"repository":"quay.io/cilium/tetragon-rthooks","tag":"v0.9"},"installDir":"/opt/tetragon","interface":"","nameOverride":"","nriHook":{"nriSocket":"/var/run/nri/nri.sock"},"ociHooks":{"hooksPath":"/usr/share/containers/oci/hooks.d"},"podAnnotations":{},"podSecurityContext":{},"priorityClassName":"","resources":{},"serviceAccount":{"name":""}}` | Method for installing Tetagon rthooks (tetragon-rthooks) daemonset The tetragon-rthooks daemonset is responsible for installing run-time hooks on the host. See: https://tetragon.io/docs/concepts/runtime-hooks |
 | tetragon.rthooks.annotations | object | `{}` | Annotations for the Tetragon rthooks daemonset |
 | tetragon.rthooks.enabled | bool | `false` | Enable the Tetragon rthooks daemonset |
@@ -120,8 +121,8 @@ Tetragon runtime security packaged for the Edixos Kubernetes Platform. Wraps the
 | tetragon.tetragon.enablePolicyFilter | bool | `true` | Enable policy filter. This is required for K8s namespace and pod-label filtering. |
 | tetragon.tetragon.enablePolicyFilterCgroupMap | bool | `false` | Enable policy filter cgroup map. |
 | tetragon.tetragon.enablePolicyFilterDebug | bool | `false` | Enable policy filter debug messages. |
-| tetragon.tetragon.enableProcessCred | bool | `false` | Enable Capabilities visibility in exec and kprobe events. |
-| tetragon.tetragon.enableProcessNs | bool | `false` | Enable Namespaces visibility in exec and kprobe events. |
+| tetragon.tetragon.enableProcessCred | bool | `true` | Enable Capabilities visibility in exec and kprobe events. Enabled by default here: without it an exec event does not say whether the process holds CAP_SYS_ADMIN, which is most of what makes the event useful for runtime security. |
+| tetragon.tetragon.enableProcessNs | bool | `true` | Enable Namespaces visibility in exec and kprobe events. Enabled by default here so events carry the namespaces of the process, which is how a container escape becomes visible. |
 | tetragon.tetragon.enabled | bool | `true` |  |
 | tetragon.tetragon.eventCacheRetries | int | `15` | Configure the number of retries in tetragon's event cache. |
 | tetragon.tetragon.eventCacheRetryDelay | int | `2` | Configure the delay (in seconds) between retires in tetragon's event cache. |
@@ -184,7 +185,7 @@ Tetragon runtime security packaged for the Edixos Kubernetes Platform. Wraps the
 | tetragon.tetragon.prometheus.serviceMonitor.labelsOverride | object | `{}` | The set of labels to place on the 'ServiceMonitor' resource. |
 | tetragon.tetragon.prometheus.serviceMonitor.scrapeInterval | string | `"60s"` | Interval at which metrics should be scraped. If not specified, Prometheus' global scrape interval is used. |
 | tetragon.tetragon.redactionFilters | string | `""` | Filters to redact secrets from the args fields in Tetragon events. To perform redactions, redaction filters define RE2 regular expressions in the `redact` field. Any capture groups in these RE2 regular expressions are redacted and replaced with "*****".  For more control, you can select which binary or binaries should have their arguments redacted with the `binary_regex` field.  NOTE: This feature uses RE2 as its regular expression library. Make sure that you follow RE2 regular expression guidelines as you may observe unexpected results otherwise. More information on RE2 syntax can be found [here](https://github.com/google/re2/wiki/Syntax).  NOTE: When writing regular expressions in JSON, it is important to escape backslash characters. For instance `\Wpasswd\W?` would be written as `{"redact": "\\Wpasswd\\W?"}`.  As a concrete example, the following will redact all passwords passed to processes with the "--password" argument:    {"redact": ["--password(?:\\s+|=)(\\S*)"]}  Now, an event which contains the string "--password=foo" would have that string replaced with "--password=*****".  Suppose we also see some passwords passed via the -p shorthand for a specific binary, foo. We can also redact these as follows:    {"binary_regex": ["(?:^|/)foo$"], "redact": ["-p(?:\\s+|=)(\\S*)"]}  With both of the above redaction filters in place, we are now redacting all password arguments.  Optionally, you can specify a custom replacement string using the `redact_str` field. If not specified, it defaults to "*****". This is useful for distinguishing different redaction rules:    {"redact": ["--password(?:\\\\s+|=)(\\\\S*)"], "redact_str": "<redacted:password>"}  |
-| tetragon.tetragon.resources | object | `{}` |  |
+| tetragon.tetragon.resources | object | `{"limits":{"memory":"1Gi"},"requests":{"cpu":"100m","memory":"256Mi"}}` | Resources of the Tetragon agent container. The agent keeps its process cache (`processCacheSize`) and its BPF maps in memory, so memory scales with the number of processes on the node rather than with the request rate. Only memory is capped: a CPU limit would throttle the ring buffer reader and lose events. |
 | tetragon.tetragon.securityContext.allowPrivilegeEscalation | bool | `false` |  |
 | tetragon.tetragon.securityContext.appArmorProfile.type | string | `"Unconfined"` |  |
 | tetragon.tetragon.securityContext.capabilities.add[0] | string | `"SYS_ADMIN"` |  |
@@ -438,7 +439,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.11"
+    targetRevision: "0.1.12"
     chart: tetragon
     path: ''
     helm:
