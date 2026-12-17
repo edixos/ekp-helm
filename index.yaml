@@ -212,6 +212,25 @@ entries:
     version: 0.1.0
   argocd:
   - apiVersion: v2
+    appVersion: v3.6.6
+    created: "2026-12-17T20:33:29.363675329Z"
+    dependencies:
+    - alias: argocd
+      name: argo-cd
+      repository: https://argoproj.github.io/argo-helm
+      version: 10.20.12
+    description: A Helm chart for Kubernetes
+    digest: ce24ed2af6683bf828ebe3b94ed79181ae4b25efb02c51e75ccff5bb68d697d7
+    maintainers:
+    - email: ilyas.abdellaoui21@gmail.com
+      name: ilyasabdellaoui
+      url: https://github.com/ilyasabdellaoui
+    name: argocd
+    type: application
+    urls:
+    - argocd-0.1.21.tgz
+    version: 0.1.21
+  - apiVersion: v2
     appVersion: v3.6.4
     created: "2026-12-16T08:57:00.967393724Z"
     dependencies:
@@ -1350,6 +1369,21 @@ entries:
     version: 0.1.0
   cnpg:
   - apiVersion: v2
+    appVersion: 1.31.0
+    created: "2026-12-17T20:33:29.618040353Z"
+    dependencies:
+    - alias: cnpg
+      name: cloudnative-pg
+      repository: https://cloudnative-pg.github.io/charts
+      version: 0.30.0
+    description: A Helm chart for Kubernetes
+    digest: 462773196a39a05c201865c187046b835ea7c79ec842ceca8bbef40856231c41
+    name: cnpg
+    type: application
+    urls:
+    - cnpg-0.1.8.tgz
+    version: 0.1.8
+  - apiVersion: v2
     appVersion: 1.30.2
     created: "2026-12-16T08:57:01.516186246Z"
     dependencies:
@@ -1516,6 +1550,29 @@ entries:
     version: 0.1.0
   descheduler:
   - apiVersion: v2
+    appVersion: 0.37.0
+    created: "2026-12-17T20:33:29.895484919Z"
+    dependencies:
+    - alias: descheduler
+      name: descheduler
+      repository: https://kubernetes-sigs.github.io/descheduler/
+      version: 0.37.0
+    description: A Helm chart for the Kubernetes descheduler, which evicts pods so
+      the scheduler can place them on better-suited nodes
+    digest: cb5a1b7df15f1cc71d36431c32e752c5b3dcf7643c83aa5ad221aa434d2982f3
+    home: https://sigs.k8s.io/descheduler
+    maintainers:
+    - email: ikaboubi@gmail.com
+      name: smileisak
+      url: https://github.com/smileisak
+    name: descheduler
+    sources:
+    - https://github.com/kubernetes-sigs/descheduler
+    type: application
+    urls:
+    - descheduler-0.1.1.tgz
+    version: 0.1.1
+  - apiVersion: v2
     appVersion: 0.36.0
     created: "2026-11-20T08:20:04.635399644Z"
     dependencies:
@@ -1539,6 +1596,41 @@ entries:
     - descheduler-0.1.0.tgz
     version: 0.1.0
   dex:
+  - apiVersion: v2
+    appVersion: 2.46.0
+    created: "2026-12-17T20:33:30.156127449Z"
+    dependencies:
+    - alias: dex
+      name: dex
+      repository: https://charts.dexidp.io
+      version: 0.26.0
+    - alias: workloadIdentity
+      name: gcp-workload-identity
+      repository: https://edixos.github.io/ekp-helm
+      tags:
+      - configConnector
+      version: 0.1.1
+    - alias: iamPolicyMembers
+      name: gcp-iam-policy-members
+      repository: https://edixos.github.io/ekp-helm
+      tags:
+      - configConnector
+      version: 0.1.2
+    description: A Helm chart for Dex - OpenID Connect Identity (OIDC) and OAuth 2.0
+      Provider with Pluggable Connectors
+    digest: eb23f691ff55463b6a311a6901444918ec5cc1be2e86ce4e3a314aad7f3a473b
+    maintainers:
+    - email: wiem.aouadi3@gmail.com
+      name: wiemaouadi
+      url: https://github.com/wiemaouadi
+    - email: ikaboubi@gmail.com
+      name: smileisak
+      url: https://github.com/smileisak
+    name: dex
+    type: application
+    urls:
+    - dex-0.1.11.tgz
+    version: 0.1.11
   - apiVersion: v2
     appVersion: 2.42.0
     created: "2026-10-02T16:14:16.56274916Z"
@@ -1930,6 +2022,25 @@ entries:
     - https://edixos.github.io/ekp-helm/dns-zone-0.1.0.tgz
     version: 0.1.0
   envoy-gateway:
+  - apiVersion: v2
+    appVersion: v1.10.1
+    created: "2026-12-17T20:33:30.441232392Z"
+    dependencies:
+    - alias: envoy-gateway
+      name: gateway-helm
+      repository: oci://docker.io/envoyproxy
+      version: 1.10.1
+    description: Helm chart to deploy Envoy Gateway on Kubernetes
+    digest: a553f7d4a263bae2600aa3c19a980aa94f33ebfdd6d2f54a3a83219c3d2ea4f3
+    maintainers:
+    - email: hamzatalbi831@gmail.com
+      name: hamzatalbi
+      url: https://github.com/TalbiHamza
+    name: envoy-gateway
+    type: application
+    urls:
+    - envoy-gateway-0.1.14.tgz
+    version: 0.1.14
   - apiVersion: v2
     appVersion: v1.10.0
     created: "2026-11-12T09:10:50.064001377Z"
@@ -3316,6 +3427,27 @@ entries:
   goldilocks:
   - apiVersion: v2
     appVersion: v4.16.3
+    created: "2026-12-17T20:33:30.711358986Z"
+    dependencies:
+    - name: goldilocks
+      repository: https://charts.fairwinds.com/stable
+      version: 11.3.3
+    description: Goldilocks packaged for the Edixos Kubernetes Platform.
+    digest: b900c19c5285e084772cbe89e080c5406a980eaa817e4a44b037819e805fae73
+    maintainers:
+    - email: hamzatalbi831@gmail.com
+      name: hamzatalbi
+      url: https://github.com/TalbiHamza
+    name: goldilocks
+    sources:
+    - https://github.com/FairwindsOps/goldilocks
+    - https://github.com/FairwindsOps/charts/tree/master/stable/goldilocks
+    type: application
+    urls:
+    - goldilocks-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v2
+    appVersion: v4.16.3
     created: "2026-12-16T08:57:01.789930878Z"
     dependencies:
     - name: goldilocks
@@ -3758,6 +3890,28 @@ entries:
     - https://edixos.github.io/ekp-helm/ingress-nginx-0.1.0.tgz
     version: 0.1.0
   kargo:
+  - apiVersion: v2
+    appVersion: v1.12.9
+    created: "2026-12-17T20:33:30.999391056Z"
+    dependencies:
+    - alias: kargo
+      name: kargo
+      repository: oci://ghcr.io/akuity/kargo-charts
+      version: 1.12.9
+    description: 'Kargo, packaged for the Klastro platform. Wraps the upstream Akuity
+      Kargo chart and adds the platform extensions it does not provide: ExternalSecrets
+      the Kargo workloads consume, PushSecrets that publish a control plane''s shard
+      credential to another cluster, the HTTPRoute exposing the Kargo API, and the
+      in-cluster identity + RBAC for Kargo controller shards running in other clusters.
+      Every extension is optional and driven entirely by values.'
+    digest: d34ef172365e521630b6a78d053239bac3cbdaa7cceea5daef1d1e9dd3ae75d5
+    name: kargo
+    sources:
+    - https://github.com/akuity/kargo/tree/main/charts/kargo
+    type: application
+    urls:
+    - kargo-0.2.8.tgz
+    version: 0.2.8
   - apiVersion: v2
     appVersion: v1.12.8
     created: "2026-12-16T08:57:02.294490913Z"
@@ -4530,6 +4684,25 @@ entries:
     version: 0.1.0
   kube-ovn-v2:
   - apiVersion: v2
+    appVersion: 1.17.4
+    created: "2026-12-17T20:33:31.290792973Z"
+    dependencies:
+    - alias: kube-ovn
+      name: kube-ovn-v2
+      repository: https://kubeovn.github.io/kube-ovn/
+      version: v1.17.4
+    description: Helm chart for Kube-OVN
+    digest: 431e8a9ba620c241dc8a5d3178d78af1cc88e5213177ea5b41fddd3e11a3da61
+    maintainers:
+    - email: hamzatalbi831@gmail.com
+      name: hamzatalbi
+      url: https://github.com/TalbiHamza
+    name: kube-ovn-v2
+    type: application
+    urls:
+    - kube-ovn-v2-0.1.14.tgz
+    version: 0.1.14
+  - apiVersion: v2
     appVersion: 1.17.3
     created: "2026-12-16T08:57:03.074594281Z"
     dependencies:
@@ -4663,6 +4836,21 @@ entries:
     - kube-ovn-v2-0.1.7.tgz
     version: 0.1.7
   kube-prometheus-stack:
+  - apiVersion: v2
+    appVersion: v0.95.2
+    created: "2026-12-17T20:33:31.627427531Z"
+    dependencies:
+    - alias: kubePrometheusStack
+      name: kube-prometheus-stack
+      repository: https://prometheus-community.github.io/helm-charts
+      version: 96.3.1
+    description: A Helm chart for Kubernetes
+    digest: 345079ca8806ba3934d6407b5f2fbfc2c4c7c6e24f7cc7466fee3bfcfeb77cb0
+    name: kube-prometheus-stack
+    type: application
+    urls:
+    - kube-prometheus-stack-0.1.21.tgz
+    version: 0.1.21
   - apiVersion: v2
     appVersion: v0.95.2
     created: "2026-12-16T08:57:03.39048571Z"
@@ -5490,6 +5678,21 @@ entries:
     version: 0.1.0
   longhorn:
   - apiVersion: v2
+    appVersion: v1.13.1
+    created: "2026-12-17T20:33:31.900169192Z"
+    dependencies:
+    - alias: longhorn
+      name: longhorn
+      repository: https://charts.longhorn.io
+      version: 1.13.1
+    description: A Helm chart for Longhorn
+    digest: 73b83f7fabb5b608d56a68584f36c78883a1d79ee2bfed70a400aecea2f28406
+    name: longhorn
+    type: application
+    urls:
+    - longhorn-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v2
     appVersion: v1.13.0
     created: "2026-10-04T08:53:04.328860286Z"
     dependencies:
@@ -5714,6 +5917,29 @@ entries:
     - oathkeeper-0.1.0.tgz
     version: 0.1.0
   oauth2-proxy:
+  - apiVersion: v2
+    appVersion: 7.15.6
+    created: "2026-12-17T20:33:32.175957133Z"
+    dependencies:
+    - alias: oauth2-proxy
+      name: oauth2-proxy
+      repository: https://oauth2-proxy.github.io/manifests
+      version: 10.7.4
+    description: A Helm chart for oauth2-proxy, with its OAuth client credentials
+      delivered by External Secrets
+    digest: d00e68b2c527df88fee547b838927d0d1a387346cea954552d540e259d7cd558
+    home: https://oauth2-proxy.github.io/oauth2-proxy/
+    maintainers:
+    - email: ikaboubi@gmail.com
+      name: smileisak
+      url: https://github.com/smileisak
+    name: oauth2-proxy
+    sources:
+    - https://github.com/oauth2-proxy/oauth2-proxy
+    type: application
+    urls:
+    - oauth2-proxy-0.1.1.tgz
+    version: 0.1.1
   - apiVersion: v2
     appVersion: 7.15.5
     created: "2026-10-30T13:54:12.13596384Z"
@@ -6454,6 +6680,51 @@ entries:
     - valkey-0.1.0.tgz
     version: 0.1.0
   velero:
+  - apiVersion: v2
+    appVersion: 1.18.2
+    created: "2026-12-17T20:33:32.487282096Z"
+    dependencies:
+    - name: velero
+      repository: https://vmware-tanzu.github.io/helm-charts
+      version: 12.2.6
+    - alias: workloadIdentity
+      name: gcp-workload-identity
+      repository: https://edixos.github.io/ekp-helm
+      tags:
+      - configConnector
+      version: 0.1.1
+    - alias: iamPolicyMembers
+      name: gcp-iam-policy-members
+      repository: https://edixos.github.io/ekp-helm
+      tags:
+      - configConnector
+      version: 0.1.2
+    - alias: iamCustomRole
+      name: gcp-iam-custom-role
+      repository: https://edixos.github.io/ekp-helm
+      tags:
+      - configConnector
+      version: 0.1.0
+    - alias: gcpbucket
+      name: gcp-bucket
+      repository: https://edixos.github.io/ekp-helm
+      tags:
+      - configConnector
+      version: 0.1.0
+    description: A Helm chart for velero
+    digest: d6d3ed39dab014bc592e620fa2e7f439f306ab75273bba5a3b8f48b420de6947
+    maintainers:
+    - email: wiem.aouadi3@gmail.com
+      name: wiemaouadi
+      url: https://github.com/wiemaouadi
+    - email: ikaboubi@gmail.com
+      name: smileisak
+      url: https://github.com/smileisak
+    name: velero
+    type: application
+    urls:
+    - velero-0.1.13.tgz
+    version: 0.1.13
   - apiVersion: v2
     appVersion: 1.18.2
     created: "2026-12-16T08:57:04.167254734Z"
@@ -7468,6 +7739,35 @@ entries:
   victoria-metrics-k8s-stack:
   - apiVersion: v2
     appVersion: v1.158.0
+    created: "2026-12-17T20:33:32.757932162Z"
+    dependencies:
+    - alias: vmstack
+      name: victoria-metrics-k8s-stack
+      repository: https://victoriametrics.github.io/helm-charts/
+      version: 0.100.2
+    description: Kubernetes monitoring on VictoriaMetrics, packaged for the Edixos
+      Kubernetes Platform. Wraps the upstream VictoriaMetrics K8s Stack chart, including
+      the VictoriaMetrics Operator and CRDs, VMAgent, VictoriaMetrics storage, VMAlert,
+      Grafana, kube-state-metrics, node-exporter, Kubernetes scrape resources, recording
+      and alerting rules, and curated dashboards. Adds optional EKP file-backed Grafana
+      dashboards, PrometheusRule resources, and ExternalSecrets for GitOps and externally
+      managed monitoring integrations. All upstream settings are available under the
+      vmstack values key.
+    digest: 2937a68fdaa0660db2f7180e761a0f990e2fee721169298b0eb2bc53e93150d7
+    maintainers:
+    - email: hamzatalbi831@gmail.com
+      name: hamzatalbi
+      url: https://github.com/TalbiHamza
+    name: victoria-metrics-k8s-stack
+    sources:
+    - https://github.com/VictoriaMetrics/helm-charts/tree/master/charts/victoria-metrics-k8s-stack
+    - https://docs.victoriametrics.com/helm/victoria-metrics-k8s-stack/
+    type: application
+    urls:
+    - victoria-metrics-k8s-stack-0.1.8.tgz
+    version: 0.1.8
+  - apiVersion: v2
+    appVersion: v1.158.0
     created: "2026-12-16T08:57:04.934740163Z"
     dependencies:
     - alias: vmstack
@@ -7813,4 +8113,4 @@ entries:
     urls:
     - zammad-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-17T20:27:23.835129644Z"
+generated: "2026-12-17T20:33:32.758553175Z"
