@@ -1,6 +1,6 @@
 # goldilocks
 
-![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v4.16.3](https://img.shields.io/badge/AppVersion-v4.16.3-informational?style=flat-square)
+![Version: 0.1.4](https://img.shields.io/badge/Version-0.1.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v4.16.3](https://img.shields.io/badge/AppVersion-v4.16.3-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://charts.fairwinds.com/stable | goldilocks | 11.3.2 |
+| https://charts.fairwinds.com/stable | goldilocks | 11.3.3 |
 
 ## Maintainers
 
@@ -114,7 +114,7 @@ Goldilocks packaged for the Edixos Kubernetes Platform.
 | goldilocks.fullnameOverride | string | `""` |  |
 | goldilocks.image.pullPolicy | string | `"Always"` |  |
 | goldilocks.image.repository | string | `"us-docker.pkg.dev/fairwinds-ops/oss/goldilocks"` |  |
-| goldilocks.image.tag | string | `"v4.16.5"` |  |
+| goldilocks.image.tag | string | `"v4.16.6"` |  |
 | goldilocks.imagePullSecrets | list | `[]` |  |
 | goldilocks.metrics-server.apiService.create | bool | `true` |  |
 | goldilocks.metrics-server.enabled | bool | `false` |  |
@@ -148,7 +148,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.3"
+    targetRevision: "0.1.4"
     chart: goldilocks
     path: ''
     helm:

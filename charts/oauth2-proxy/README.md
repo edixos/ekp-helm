@@ -1,6 +1,6 @@
 # oauth2-proxy
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 7.15.5](https://img.shields.io/badge/AppVersion-7.15.5-informational?style=flat-square)
+![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 7.15.6](https://img.shields.io/badge/AppVersion-7.15.6-informational?style=flat-square)
 
 **Homepage:** <https://oauth2-proxy.github.io/oauth2-proxy/>
 
@@ -14,7 +14,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://oauth2-proxy.github.io/manifests | oauth2-proxy(oauth2-proxy) | 10.7.1 |
+| https://oauth2-proxy.github.io/manifests | oauth2-proxy(oauth2-proxy) | 10.7.4 |
 
 ## Maintainers
 

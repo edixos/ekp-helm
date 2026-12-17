@@ -1,5 +1,5 @@
 # longhorn
-![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.13.0](https://img.shields.io/badge/AppVersion-v1.13.0-informational?style=flat-square)
+![Version: 0.1.4](https://img.shields.io/badge/Version-0.1.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.13.1](https://img.shields.io/badge/AppVersion-v1.13.1-informational?style=flat-square)
 
 ----
 [[_TOC_]]
@@ -16,7 +16,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://charts.longhorn.io | longhorn(longhorn) | 1.13.0 |
+| https://charts.longhorn.io | longhorn(longhorn) | 1.13.1 |
 
 ## Description
 
@@ -69,7 +69,7 @@ This chart deploys **Longhorn** — a highly available, distributed block storag
 | longhorn.defaultSettings.dataEngineCPUMask | string | `nil` | Applies only to the V2 Data Engine. If the Data Engine CPU Core Number setting is specified, this setting will be ignored. It specifies the CPU cores on which the Storage Performance Development Kit (SPDK) target daemon runs. The daemon is deployed in each Instance Manager pod. Ensure that the assigned CPU cores do not exceed the guaranteed CPUs allocated to the V2 Data Engine Instance Manager. A minimum of 2 CPU cores is recommended. SPDK uses a busy-polling reactor model where the master reactor handles both I/O polling and management RPCs. When only a single core is assigned, heavy I/O workloads can delay or starve RPC processing, resulting in increased latency, timeout events, and operational instability. Assigning 2 or more cores allows I/O and management tasks to run on separate reactors, improving responsiveness and operational stability. Accepts either hexadecimal CPU masks (for example, 0x3 or 0xff) or CPU list format (for example, 0-1,2,5). CPU lists are automatically converted to hexadecimal masks. The default value is 0x3. |
 | longhorn.defaultSettings.dataEngineHugepageEnabled | string | `nil` | Applies only to the V2 Data Engine. Enables hugepages for the Storage Performance Development Kit (SPDK) target daemon. If disabled, legacy memory is used. Allocation size is set via the Data Engine Memory Size setting. |
 | longhorn.defaultSettings.dataEngineInterruptModeEnabled | string | `nil` | Applies only to the V2 Data Engine. Controls whether the Storage Performance Development Kit (SPDK) target daemon runs in interrupt mode or the default polling mode. The default value is "{"v2":"false"}" |
-| longhorn.defaultSettings.dataEngineIobufLargePoolSize | string | `nil` | Applies only to the V2 Data Engine. Sets the SPDK iobuf large buffer pool size (large_pool_count) on the Instance Manager's SPDK target. The Instance Manager passes the value to spdk_tgt at startup through a generated JSON configuration file, since the iobuf pool can only be sized at startup and not changed at runtime. The default value 1024 keeps SPDK's built-in behavior; values not greater than 1024 are a no-op. |
+| longhorn.defaultSettings.dataEngineIobufLargePoolSize | string | `nil` | Applies only to the V2 Data Engine. Sets the SPDK iobuf large buffer pool size (large_pool_count) on the Instance Manager's SPDK target. The Instance Manager passes the value to spdk_tgt at startup through a generated JSON configuration file, since the iobuf pool can only be sized at startup and not changed at runtime. The default value 6144 allocates 792 MiB (6144 x 132 KiB) from the default 2048 MiB Data Engine Memory Size budget, relieving NVMe-oF TCP large-buffer exhaustion (large_pool retry / NEED_BUFFER stalls) on 1-NUMA and 2-NUMA nodes under heavy workloads (> 8 KiB I/O) and concurrent replica rebuilds. The minimum value 1024 is SPDK's built-in default (132 MiB); values not greater than 1024 are a no-op. Each large buffer consumes 132 KiB from Data Engine Memory Size. Because SPDK allocates large_pool as one contiguous block within a single NUMA node while Linux divides system-wide huge pages evenly across NUMA nodes, hosts with 4 or more NUMA nodes or a reduced Data Engine Memory Size must either increase Data Engine Memory Size and host huge pages or lower this setting toward 1024 so spdk_tgt can start. |
 | longhorn.defaultSettings.dataEngineIobufSmallPoolSize | string | `nil` | Applies only to the V2 Data Engine. Sets the SPDK iobuf small buffer pool size (small_pool_count) on the Instance Manager's SPDK target. The Instance Manager passes the value to spdk_tgt at startup through a generated JSON configuration file, since the iobuf pool can only be sized at startup and not changed at runtime. The default value 8192 keeps SPDK's built-in behavior; values not greater than 8192 are a no-op. |
 | longhorn.defaultSettings.dataEngineLogFlags | string | `nil` | Applies only to the V2 Data Engine. Specifies the log flags for the Storage Performance Development Kit (SPDK) target daemon. |
 | longhorn.defaultSettings.dataEngineLogLevel | string | `nil` | Applies only to the V2 Data Engine. Specifies the log level for the Storage Performance Development Kit (SPDK) target daemon. Supported values are: Error, Warning, Notice, Info, and Debug. The default is Notice. |
@@ -170,43 +170,43 @@ This chart deploys **Longhorn** — a highly available, distributed block storag
 | longhorn.httproute.pathType | string | `"PathPrefix"` | Path match type for HTTPRoute. (Options: "Exact", "PathPrefix") |
 | longhorn.image.csi.attacher.registry | string | `""` | Registry for the CSI attacher image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.csi.attacher.repository | string | `"longhornio/csi-attacher"` | Repository for the CSI attacher image. When unspecified, Longhorn uses the default value. |
-| longhorn.image.csi.attacher.tag | string | `"v4.13.0"` | Tag for the CSI attacher image. When unspecified, Longhorn uses the default value. |
+| longhorn.image.csi.attacher.tag | string | `"v4.13.1-20261210"` | Tag for the CSI attacher image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.csi.livenessProbe.registry | string | `""` | Registry for the CSI liveness probe image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.csi.livenessProbe.repository | string | `"longhornio/livenessprobe"` | Repository for the CSI liveness probe image. When unspecified, Longhorn uses the default value. |
-| longhorn.image.csi.livenessProbe.tag | string | `"v2.20.0"` | Tag for the CSI liveness probe image. When unspecified, Longhorn uses the default value. |
+| longhorn.image.csi.livenessProbe.tag | string | `"v2.20.1-20261210"` | Tag for the CSI liveness probe image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.csi.nodeDriverRegistrar.registry | string | `""` | Registry for the CSI Node Driver Registrar image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.csi.nodeDriverRegistrar.repository | string | `"longhornio/csi-node-driver-registrar"` | Repository for the CSI Node Driver Registrar image. When unspecified, Longhorn uses the default value. |
-| longhorn.image.csi.nodeDriverRegistrar.tag | string | `"v2.18.0"` | Tag for the CSI Node Driver Registrar image. When unspecified, Longhorn uses the default value. |
+| longhorn.image.csi.nodeDriverRegistrar.tag | string | `"v2.18.1-20261210"` | Tag for the CSI Node Driver Registrar image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.csi.provisioner.registry | string | `""` | Registry for the CSI Provisioner image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.csi.provisioner.repository | string | `"longhornio/csi-provisioner"` | Repository for the CSI Provisioner image. When unspecified, Longhorn uses the default value. |
-| longhorn.image.csi.provisioner.tag | string | `"v6.3.0"` | Tag for the CSI Provisioner image. When unspecified, Longhorn uses the default value. |
+| longhorn.image.csi.provisioner.tag | string | `"v6.4.1-20261210"` | Tag for the CSI Provisioner image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.csi.resizer.registry | string | `""` | Registry for the CSI Resizer image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.csi.resizer.repository | string | `"longhornio/csi-resizer"` | Repository for the CSI Resizer image. When unspecified, Longhorn uses the default value. |
-| longhorn.image.csi.resizer.tag | string | `"v2.2.1"` | Tag for the CSI Resizer image. When unspecified, Longhorn uses the default value. |
+| longhorn.image.csi.resizer.tag | string | `"v2.3.1-20261210"` | Tag for the CSI Resizer image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.csi.snapshotter.registry | string | `""` | Registry for the CSI Snapshotter image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.csi.snapshotter.repository | string | `"longhornio/csi-snapshotter"` | Repository for the CSI Snapshotter image. When unspecified, Longhorn uses the default value. |
-| longhorn.image.csi.snapshotter.tag | string | `"v8.6.0"` | Tag for the CSI Snapshotter image. When unspecified, Longhorn uses the default value. |
+| longhorn.image.csi.snapshotter.tag | string | `"v8.7.1-20261210"` | Tag for the CSI Snapshotter image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.longhorn.backingImageManager.registry | string | `""` | Registry for the Backing Image Manager image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.longhorn.backingImageManager.repository | string | `"longhornio/backing-image-manager"` | Repository for the Backing Image Manager image. When unspecified, Longhorn uses the default value. |
-| longhorn.image.longhorn.backingImageManager.tag | string | `"v1.13.0"` | Tag for the Backing Image Manager image. When unspecified, Longhorn uses the default value. |
+| longhorn.image.longhorn.backingImageManager.tag | string | `"v1.13.1"` | Tag for the Backing Image Manager image. When unspecified, Longhorn uses the default value. |
 | longhorn.image.longhorn.engine.registry | string | `""` | Registry for the Longhorn Engine image. |
 | longhorn.image.longhorn.engine.repository | string | `"longhornio/longhorn-engine"` | Repository for the Longhorn Engine image. |
-| longhorn.image.longhorn.engine.tag | string | `"v1.13.0"` | Tag for the Longhorn Engine image. |
+| longhorn.image.longhorn.engine.tag | string | `"v1.13.1"` | Tag for the Longhorn Engine image. |
 | longhorn.image.longhorn.instanceManager.registry | string | `""` | Registry for the Longhorn Instance Manager image. |
 | longhorn.image.longhorn.instanceManager.repository | string | `"longhornio/longhorn-instance-manager"` | Repository for the Longhorn Instance Manager image. |
-| longhorn.image.longhorn.instanceManager.tag | string | `"v1.13.0"` | Tag for the Longhorn Instance Manager image. |
+| longhorn.image.longhorn.instanceManager.tag | string | `"v1.13.1"` | Tag for the Longhorn Instance Manager image. |
 | longhorn.image.longhorn.manager.registry | string | `""` | Registry for the Longhorn Manager image. |
 | longhorn.image.longhorn.manager.repository | string | `"longhornio/longhorn-manager"` | Repository for the Longhorn Manager image. |
-| longhorn.image.longhorn.manager.tag | string | `"v1.13.0"` | Tag for the Longhorn Manager image. |
+| longhorn.image.longhorn.manager.tag | string | `"v1.13.1"` | Tag for the Longhorn Manager image. |
 | longhorn.image.longhorn.shareManager.registry | string | `""` | Registry for the Longhorn Share Manager image. |
 | longhorn.image.longhorn.shareManager.repository | string | `"longhornio/longhorn-share-manager"` | Repository for the Longhorn Share Manager image. |
-| longhorn.image.longhorn.shareManager.tag | string | `"v1.13.0"` | Tag for the Longhorn Share Manager image. |
+| longhorn.image.longhorn.shareManager.tag | string | `"v1.13.1"` | Tag for the Longhorn Share Manager image. |
 | longhorn.image.longhorn.supportBundleKit.registry | string | `""` | Registry for the Longhorn Support Bundle Manager image. |
 | longhorn.image.longhorn.supportBundleKit.repository | string | `"longhornio/support-bundle-kit"` | Repository for the Longhorn Support Bundle Manager image. |
-| longhorn.image.longhorn.supportBundleKit.tag | string | `"v0.0.98"` | Tag for the Longhorn Support Bundle Manager image. |
+| longhorn.image.longhorn.supportBundleKit.tag | string | `"v1.1.5"` | Tag for the Longhorn Support Bundle Manager image. |
 | longhorn.image.longhorn.ui.registry | string | `""` | Registry for the Longhorn UI image. |
 | longhorn.image.longhorn.ui.repository | string | `"longhornio/longhorn-ui"` | Repository for the Longhorn UI image. |
-| longhorn.image.longhorn.ui.tag | string | `"v1.13.0"` | Tag for the Longhorn UI image. |
+| longhorn.image.longhorn.ui.tag | string | `"v1.13.1"` | Tag for the Longhorn UI image. |
 | longhorn.image.openshift.oauthProxy.registry | string | `""` | Registry for the OAuth Proxy image. Specify the upstream image (for example, "quay.io/openshift/origin-oauth-proxy"). This setting applies only to OpenShift users. |
 | longhorn.image.openshift.oauthProxy.repository | string | `""` | Repository for the OAuth Proxy image. Specify the upstream image (for example, "quay.io/openshift/origin-oauth-proxy"). This setting applies only to OpenShift users. |
 | longhorn.image.openshift.oauthProxy.tag | string | `""` | Tag for the OAuth Proxy image. Specify OCP/OKD version 4.1 or later (including version 4.18, which is available at quay.io/openshift/origin-oauth-proxy:4.18). This setting applies only to OpenShift users. |
@@ -237,6 +237,7 @@ This chart deploys **Longhorn** — a highly available, distributed block storag
 | longhorn.longhornGlobalManager.replicas | int | `3` | Replica count for the global manager. One replica is the active leader; the others are warm standbys. |
 | longhorn.longhornGlobalManager.resources | string | `nil` | Resource requests and limits for global manager pods. Memory scales with the cluster's Pod count (cluster-wide Pod informer cache). |
 | longhorn.longhornGlobalManager.tolerations | list | `[]` | Node tolerations for global manager pods. |
+| longhorn.longhornGlobalManager.topologySpreadConstraints | list | `[]` | Topology spread constraints for global manager pods. Unlike `longhornGlobalManager.affinity`, these can guarantee that replicas stay spread across a topology domain during a rolling update or a mass reschedule. |
 | longhorn.longhornManager.distro | string | `"longhorn"` | Optional distro identifier used for upgrade responder reporting. |
 | longhorn.longhornManager.log.format | string | `"plain"` | Format of Longhorn Manager logs. (Options: "plain", "json") |
 | longhorn.longhornManager.nodeSelector | object | `{}` | Node selector for Longhorn Manager. Specify the nodes allowed to run Longhorn Manager. |
@@ -271,7 +272,7 @@ This chart deploys **Longhorn** — a highly available, distributed block storag
 | longhorn.networkPolicies.recoveryBackendAdditionalIngressPorts | list | `[]` | Additional TCP ports used by recovery backend mesh transport. |
 | longhorn.networkPolicies.restrictInternalTraffic | bool | `true` | Setting that allows you to enable network policies for internal Longhorn components. When enabled, only authorized Longhorn components are allowed to communicate with each other. |
 | longhorn.networkPolicies.type | string | `"k3s"` | Distribution that determines the policy for allowing access for an ingress. (Options: "k3s", "rke2", "rke1") |
-| longhorn.networkPolicies.v1DataEngineInitiatorSourceCIDRs | list | `[]` | Source CIDRs observed by the CNI for V1 iSCSI initiator traffic. When empty, any source that can reach instance-manager can connect to TCP/3260. |
+| longhorn.networkPolicies.v1DataEngineInitiatorSourceCIDRs | list | `[]` | Source CIDRs allowed to access the V1 iSCSI target on TCP/3260 of instance-manager pods when `restrictInternalTraffic` is enabled. When empty, no dedicated TCP/3260 ingress rule is generated. Access remains subject to the existing instance-manager `NetworkPolicy` rules and the Kubernetes node-local traffic allowance. Set this value if the CNI does not exempt node-originated iSCSI traffic from `NetworkPolicy` enforcement, or if iSCSI initiators outside the node require access. Use the narrowest CIDRs matching the effective source addresses observed by the CNI. |
 | longhorn.openshift.enabled | bool | `false` | Setting that allows Longhorn to integrate with OpenShift. |
 | longhorn.openshift.ui.port | int | `443` | Port for accessing the OpenShift web console. |
 | longhorn.openshift.ui.proxy | int | `8443` | Port for proxy that provides access to the OpenShift web console. |
@@ -368,7 +369,7 @@ spec:
 
   source:
     repoURL: "[https://edixos.github.io/ekp-helm](https://edixos.github.io/ekp-helm)"
-    targetRevision: "0.1.3"
+    targetRevision: "0.1.4"
     chart: longhorn
     path: ''
 
