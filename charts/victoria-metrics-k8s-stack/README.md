@@ -1,6 +1,6 @@
 # victoria-metrics-k8s-stack
 
-![Version: 0.1.8](https://img.shields.io/badge/Version-0.1.8-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.158.0](https://img.shields.io/badge/AppVersion-v1.158.0-informational?style=flat-square)
+![Version: 0.1.9](https://img.shields.io/badge/Version-0.1.9-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.159.0](https://img.shields.io/badge/AppVersion-v1.159.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://victoriametrics.github.io/helm-charts/ | vmstack(victoria-metrics-k8s-stack) | 0.100.2 |
+| https://victoriametrics.github.io/helm-charts/ | vmstack(victoria-metrics-k8s-stack) | 0.101.0 |
 
 ## Maintainers
 
@@ -225,7 +225,7 @@ If you're migrating existing config, please make sure that `.Values.alertmanager
 | vmstack.global.extraAnnotations | object | `{}` | Annotations passed to the operator (`VM_COMMON_ANNOTATIONS`), which adds them to every resource it creates from VM CRs. Also added to dashboards and rules created by the sync-job. Not applied to bundled subcharts |
 | vmstack.global.extraLabels | object | `{}` | Labels added to resources templated by this chart and the embedded operator chart, and to dashboards and rules created by the sync-job. Also passed to the operator (`VM_COMMON_LABELS`), which adds them to every resource it creates from VM CRs. Not applied to CRDs, `extraObjects` and bundled subcharts, use `grafana.extraLabels`, `kube-state-metrics.customLabels` and `prometheus-node-exporter.commonLabels` for the latter |
 | vmstack.global.license | object | `{"acceptEULA":false,"key":"","keyRef":{}}` | Global license configuration |
-| vmstack.global.versions | object | `{"alertmanager":"v0.35.0","anomaly":"v1.32.0","logs":"v1.56.0","metrics":"v1.158.0","traces":"v0.13.0"}` | Default component versions. Propagated automatically (as a global value) to the embedded operator chart's own `global.versions`, which it uses to populate its default-version env vars, so that CRs created outside this chart (no explicit spec.image.tag) get the same version this chart deploys. Keep in sync with the corresponding renovate-tracked tags/appVersion below. |
+| vmstack.global.versions | object | `{"alertmanager":"v0.35.0","anomaly":"v1.32.0","logs":"v1.56.0","metrics":"v1.159.0","traces":"v0.13.0"}` | Default component versions. Propagated automatically (as a global value) to the embedded operator chart's own `global.versions`, which it uses to populate its default-version env vars, so that CRs created outside this chart (no explicit spec.image.tag) get the same version this chart deploys. Keep in sync with the corresponding renovate-tracked tags/appVersion below. |
 | vmstack.grafana | object | `{"enabled":true,"forceDeployDatasource":false,"ingress":{"annotations":{},"enabled":false,"extraPaths":[],"hosts":["grafana.domain.com"],"labels":{},"path":"/","pathType":"Prefix","tls":[]},"sidecar":{"dashboards":{"defaultFolderName":"default","enabled":true,"folder":"/var/lib/grafana/dashboards","label":"grafana_dashboard","labelValue":"1","multicluster":false,"provider":{"name":"default","orgid":1}},"datasources":{"enabled":true,"label":"grafana_datasource","labelValue":"1"}},"vmScrape":{"enabled":true,"spec":{"endpoints":[{"port":"{{ .Values.grafana.service.portName }}"}],"selector":{"matchLabels":{"app.kubernetes.io/name":"{{ include \"grafana.name\" .Subcharts.grafana }}"}}}}}` | Grafana dependency chart configuration. For possible values refer [here](https://github.com/grafana-community/helm-charts/tree/main/charts/grafana#configuration) |
 | vmstack.grafana.forceDeployDatasource | bool | `false` | Create datasource configmap even if grafana deployment has been disabled |
 | vmstack.grafana.ingress.extraPaths | list | `[]` | Extra paths to prepend to every host configuration. This is useful when working with annotation based services. |
@@ -397,7 +397,7 @@ If you're migrating existing config, please make sure that `.Values.alertmanager
 | vmstack.vldistributed.annotations | object | `{}` | VLDistributed annotations |
 | vmstack.vldistributed.enabled | bool | `false` | Create VLDistributed CR |
 | vmstack.vldistributed.labels | object | `{}` | VLDistributed labels |
-| vmstack.vldistributed.spec | object | `{"vmauth":{"spec":{"port":"8427"}},"zoneCommon":{"vlcluster":{"spec":{"vlinsert":{"replicaCount":2},"vlselect":{"replicaCount":2},"vlstorage":{"replicaCount":2,"retentionPeriod":"14d","storage":{"volumeClaimTemplate":{"spec":{"resources":{"requests":{"storage":"10Gi"}}}}},"storageDataPath":"/vl-data"}}}},"zones":[{"name":"zone-0"}]}` | Full spec for VLDistributed CRD. Allowed values described [here](https://docs.victoriametrics.com/operator/api/#vldistributedspec) |
+| vmstack.vldistributed.spec | object | `{"vmauth":{"spec":{"port":"8427"}},"zoneCommon":{"vlcluster":{"spec":{"vlinsert":{"replicaCount":2},"vlselect":{"replicaCount":2},"vlstorage":{"replicaCount":2,"retentionPeriod":"14d","storage":{"volumeClaimTemplate":{"spec":{"resources":{"requests":{"storage":"10Gi"}}}}},"storageDataPath":"/vl-data"}}}},"zones":[{"name":"zone-0"}]}` | Full spec for VLDistributed CRD. Allowed values described [here](https://docs.victoriametrics.com/operator/api/#vldistributedspec). With `backendType: VLSingle`, set `zoneCommon.vlcluster` to `null` and configure `zoneCommon.vlsingle` instead |
 | vmstack.vlsingle.annotations | object | `{}` | VLSingle annotations |
 | vmstack.vlsingle.enabled | bool | `false` | Create VLSingle CR |
 | vmstack.vlsingle.ingress.annotations | object | `{}` | Ingress annotations |
@@ -536,7 +536,7 @@ If you're migrating existing config, please make sure that `.Values.alertmanager
 | vmstack.vmdistributed.annotations | object | `{}` | VMDistributed annotations |
 | vmstack.vmdistributed.enabled | bool | `false` | Create VMDistributed CR |
 | vmstack.vmdistributed.labels | object | `{}` | VMDistributed labels |
-| vmstack.vmdistributed.spec | object | `{"vmauth":{"spec":{"port":"8427"}},"zoneCommon":{"vmcluster":{"spec":{"vminsert":{"replicaCount":2},"vmselect":{"cacheMountPath":"/select-cache","replicaCount":2,"storage":{"volumeClaimTemplate":{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}}},"vmstorage":{"replicaCount":2,"storage":{"volumeClaimTemplate":{"spec":{"resources":{"requests":{"storage":"10Gi"}}}}},"storageDataPath":"/vm-data"}}}},"zones":[{"name":"us-east-1"}]}` | Full spec for VMDistributed CRD. Allowed values described [here](https://docs.victoriametrics.com/operator/api/#vmdistributedspec) |
+| vmstack.vmdistributed.spec | object | `{"vmauth":{"spec":{"port":"8427"}},"zoneCommon":{"vmcluster":{"spec":{"vminsert":{"replicaCount":2},"vmselect":{"cacheMountPath":"/select-cache","replicaCount":2,"storage":{"volumeClaimTemplate":{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}}},"vmstorage":{"replicaCount":2,"storage":{"volumeClaimTemplate":{"spec":{"resources":{"requests":{"storage":"10Gi"}}}}},"storageDataPath":"/vm-data"}}}},"zones":[{"name":"us-east-1"}]}` | Full spec for VMDistributed CRD. Allowed values described [here](https://docs.victoriametrics.com/operator/api/#vmdistributedspec). With `backendType: VMSingle`, set `zoneCommon.vmcluster` to `null` and configure `zoneCommon.vmsingle` instead |
 | vmstack.vmsingle.annotations | object | `{}` | VMSingle annotations |
 | vmstack.vmsingle.enabled | bool | `true` | Create VMSingle CR |
 | vmstack.vmsingle.ingress.annotations | object | `{}` | Ingress annotations |
@@ -673,7 +673,7 @@ spec:
   project: infra
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.8"
+    targetRevision: "0.1.9"
     chart: victoria-metrics-k8s-stack
     helm:
       releaseName: vmks

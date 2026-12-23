@@ -1,6 +1,6 @@
 # eso
 
-![Version: 0.2.6](https://img.shields.io/badge/Version-0.2.6-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v2.15.0](https://img.shields.io/badge/AppVersion-v2.15.0-informational?style=flat-square)
+![Version: 0.2.7](https://img.shields.io/badge/Version-0.2.7-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v3.0.0](https://img.shields.io/badge/AppVersion-v3.0.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://charts.external-secrets.io | eso(external-secrets) | 2.15.0 |
+| https://charts.external-secrets.io | eso(external-secrets) | 3.0.0 |
 
 ## Maintainers
 
@@ -85,7 +85,7 @@ A Helm chart ESO for Kubernetes
 | eso.certController.readinessProbe.port | int | `8081` | Set this value to 'ready' (for named port) or an integer for readiness probes. @schema type: [string, integer] |
 | eso.certController.readinessProbe.successThreshold | int | `1` |  |
 | eso.certController.readinessProbe.timeoutSeconds | int | `5` |  |
-| eso.certController.replicaCount | int | `1` |  |
+| eso.certController.replicaCount | int | `1` | Number of replicas of the certificate controller. When deploying multiple replicas, the top-level `leaderElect` should be set to `true`. |
 | eso.certController.requeueInterval | string | `"5m"` |  |
 | eso.certController.resources | object | `{}` |  |
 | eso.certController.revisionHistoryLimit | int | `10` | Specifies the amount of historic ReplicaSets k8s should keep (see https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#clean-up-policy) |
@@ -109,15 +109,15 @@ A Helm chart ESO for Kubernetes
 | eso.certController.startupProbe.periodSeconds | int | `10` | How often (in seconds) to perform the startup probe. |
 | eso.certController.strategy | object | `{}` | Set deployment strategy |
 | eso.certController.tls | object | `{"ciphers":"","curvePreferences":[],"minVersion":""}` | CertController-specific TLS security profile overrides. When set, these override the global tls.* values for the cert-controller deployment. |
-| eso.certController.tls.ciphers | string | `""` | Comma-separated list of TLS cipher suites. If empty, the global tls.ciphers is used. +docs:property |
-| eso.certController.tls.curvePreferences | list | `[]` | Ordered list of TLS key exchange curves. If empty, the global tls.curvePreferences is used. +docs:property |
-| eso.certController.tls.minVersion | string | `""` | Minimum TLS version supported (e.g. "1.2" or "1.3"). If empty, the global tls.minVersion is used. +docs:property |
+| eso.certController.tls.ciphers | string | `""` | Comma-separated list of TLS cipher suites accepted by Go's tls.CipherSuites(). If empty, the global tls.ciphers is used. +docs:property |
+| eso.certController.tls.curvePreferences | list | `[]` | List of TLS key exchange curves; Go chooses the preference order. If empty, the global tls.curvePreferences is used. +docs:property |
+| eso.certController.tls.minVersion | string | `""` | Minimum TLS version supported ("1.2" or "1.3"). If empty, the global tls.minVersion is used. +docs:property |
 | eso.certController.tolerations | list | `[]` |  |
 | eso.certController.topologySpreadConstraints | list | `[]` |  |
 | eso.commonLabels | object | `{}` | Additional labels added to all helm chart resources. |
 | eso.concurrent | int | `1` | Specifies the number of concurrent ExternalSecret Reconciles external-secret executes at a time. |
 | eso.controllerClass | string | `""` | If set external secrets will filter matching Secret Stores with the appropriate controller values. |
-| eso.crds.annotations | object | `{}` |  |
+| eso.crds.annotations | object | `{}` | Annotations to add to the CRDs. Set `helm.sh/resource-policy: keep` to preserve the CRDs (and the custom resources they hold) when the release is uninstalled — see the [Preserving CRDs on Helm Uninstall](https://external-secrets.io/latest/guides/preserve-crds-on-helm-uninstall/) guide. |
 | eso.crds.conversion.enabled | bool | `false` | Conversion is disabled by default as we stopped supporting v1alpha1. |
 | eso.crds.createClusterExternalSecret | bool | `true` | If true, create CRDs for Cluster External Secret. If set to false you must also set processClusterExternalSecret: false. |
 | eso.crds.createClusterGenerator | bool | `true` | If true, create CRDs for Cluster Generator. If set to false you must also set processClusterGenerator: false. |
@@ -125,12 +125,11 @@ A Helm chart ESO for Kubernetes
 | eso.crds.createClusterSecretStore | bool | `true` | If true, create CRDs for Cluster Secret Store. If set to false you must also set processClusterStore: false. |
 | eso.crds.createPushSecret | bool | `true` | If true, create CRDs for Push Secret. If set to false you must also set processPushSecret: false. |
 | eso.crds.createSecretStore | bool | `true` | If true, create CRDs for Secret Store. If set to false you must also set processSecretStore: false. |
-| eso.crds.unsafeServeV1Beta1 | bool | `false` | If true, enable v1beta1 API version serving for ExternalSecret, ClusterExternalSecret, SecretStore, and ClusterSecretStore CRDs. v1beta1 is deprecated. Only enable this for backward compatibility if you have existing v1beta1 resources. Warning: This flag will be removed on 2026.05.01. |
 | eso.createOperator | bool | `true` | Specifies whether an external secret operator deployment be created. |
 | eso.deploymentAnnotations | object | `{}` | Annotations to add to Deployment |
 | eso.dnsConfig | object | `{}` | Specifies `dnsOptions` to deployment |
 | eso.dnsPolicy | string | `"ClusterFirst"` | Specifies `dnsPolicy` to deployment |
-| eso.enableHTTP2 | bool | `false` | if true, HTTP2 will be enabled for the services created by all controllers, curently metrics and webhook. |
+| eso.enableHTTP2 | bool | `false` | if true, HTTP2 will be enabled for the services created by all controllers, currently metrics and webhook. |
 | eso.extendedMetricLabels | bool | `false` | If true external secrets will use recommended kubernetes annotations as prometheus metric labels. |
 | eso.extraArgs | object | `{}` |  |
 | eso.extraContainers | list | `[]` |  |
@@ -140,6 +139,8 @@ A Helm chart ESO for Kubernetes
 | eso.extraVolumeMounts | list | `[]` |  |
 | eso.extraVolumes | list | `[]` |  |
 | eso.fullnameOverride | string | `""` |  |
+| eso.generatorStatePolicy.additionalUsernames | list | `[]` | Usernames of the other controllers that create GeneratorStates in the namespaces this policy covers, in the form `system:serviceaccount:<namespace>:<name>`. |
+| eso.generatorStatePolicy.create | bool | `false` | If true, create a ValidatingAdmissionPolicy that lets only the controller's ServiceAccount create a GeneratorState or change its `spec`. Read the security best practices before enabling it with more than one controller. |
 | eso.genericTargets | object | `{"enabled":false,"resources":[]}` | Enable support for generic targets (ConfigMaps, Custom Resources). Warning: Using generic target. Make sure access policies and encryption are properly configured. When enabled, this grants the controller permissions to create/update/delete ConfigMaps and optionally other resource types specified in generic.resources. |
 | eso.genericTargets.enabled | bool | `false` | Enable generic target support |
 | eso.genericTargets.resources | list | `[]` | List of additional resource types to grant permissions for. Each entry should specify apiGroup, resources, and verbs. Example: resources:   - apiGroup: "argoproj.io"     resources: ["applications"]     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"] |
@@ -209,7 +210,7 @@ A Helm chart ESO for Kubernetes
 | eso.podSecurityContext.enabled | bool | `true` |  |
 | eso.podSpecExtra | object | `{}` | Any extra pod spec on the deployment |
 | eso.priorityClassName | string | `""` | Pod priority class name. |
-| eso.processClusterExternalSecret | bool | `true` | if true, the operator will process cluster external secret. Else, it will ignore them. When enabled, this adds update/patch permissions on namespaces to handle finalizers for proper cleanup during namespace deletion, preventing race conditions with ExternalSecrets. |
+| eso.processClusterExternalSecret | bool | `true` | if true, the operator will process cluster external secret. Else, it will ignore them. Until 4.0, it then also removes the finalizers that releases before 3.0 set on namespaces and on ClusterExternalSecrets, and gets the patch permission on namespaces to do so (not when scopedRBAC is true). See https://external-secrets.io/latest/guides/migration-3.0/ |
 | eso.processClusterGenerator | bool | `true` | if true, the operator will process cluster generator. Else, it will ignore them. |
 | eso.processClusterPushSecret | bool | `true` | if true, the operator will process cluster push secret. Else, it will ignore them. |
 | eso.processClusterStore | bool | `true` | if true, the operator will process cluster store. Else, it will ignore them. |
@@ -232,7 +233,7 @@ A Helm chart ESO for Kubernetes
 | eso.readinessProbe.spec.periodSeconds | int | `10` | Period in seconds for K8s to start performing probes. |
 | eso.readinessProbe.spec.successThreshold | int | `1` | Number of successful probes to mark probe successful. |
 | eso.readinessProbe.spec.timeoutSeconds | int | `5` | Specify the maximum amount of time to wait for a probe to respond before considering it fails. |
-| eso.replicaCount | int | `1` |  |
+| eso.replicaCount | int | `1` | Number of replicas of the external-secrets controller. When deploying multiple replicas, `leaderElect` should be set to `true`. |
 | eso.resources | object | `{}` |  |
 | eso.revisionHistoryLimit | int | `10` | Specifies the amount of historic ReplicaSets k8s should keep (see https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#clean-up-policy) |
 | eso.runtimeClassName | string | `""` | Pod runtime class name. |
@@ -266,9 +267,9 @@ A Helm chart ESO for Kubernetes
 | eso.strategy | object | `{}` | Set deployment strategy |
 | eso.systemAuthDelegator | bool | `false` | If true the system:auth-delegator ClusterRole will be added to RBAC |
 | eso.tls | object | `{"ciphers":"","curvePreferences":[],"minVersion":""}` | TLS security profile settings applied to all controller, webhook, and certController deployments. These can be overridden per-component via webhook.tls and certController.tls. |
-| eso.tls.ciphers | string | `""` | Comma-separated list of TLS cipher suites (TLS_CIPHER_SUITE names). Does not apply to TLS 1.3. If empty, Go defaults apply. +docs:property |
-| eso.tls.curvePreferences | list | `[]` | Ordered list of TLS key exchange curves (e.g. X25519, CurveP256, or decimal CurveID). If empty, Go defaults apply. +docs:property |
-| eso.tls.minVersion | string | `""` | Minimum TLS version supported (e.g. "1.2" or "1.3"). If empty, the Go CLI default applies. +docs:property |
+| eso.tls.ciphers | string | `""` | Comma-separated list of TLS cipher suites accepted by Go's tls.CipherSuites(). Insecure suites are rejected. Does not apply to TLS 1.3. If empty, Go defaults apply. +docs:property |
+| eso.tls.curvePreferences | list | `[]` | List of TLS key exchange curves (e.g. X25519, CurveP256, or decimal CurveID). Go chooses the preference order. If empty, Go defaults apply. +docs:property |
+| eso.tls.minVersion | string | `""` | Minimum TLS version supported ("1.2" or "1.3"). If empty, Go defaults apply. +docs:property |
 | eso.tolerations | list | `[]` |  |
 | eso.topologySpreadConstraints | list | `[]` |  |
 | eso.vault | object | `{"enableTokenCache":false,"tokenCacheSize":262144}` | Vault token cache configuration |
@@ -304,6 +305,7 @@ A Helm chart ESO for Kubernetes
 | eso.webhook.image.repository | string | `"ghcr.io/external-secrets/external-secrets"` |  |
 | eso.webhook.image.tag | string | `""` | The image tag to use. The default is the chart appVersion. |
 | eso.webhook.imagePullSecrets | list | `[]` |  |
+| eso.webhook.lifecycle | object | `{"preStop":{"sleep":{"seconds":10}}}` | Lifecycle hooks of the webhook container. The default preStop hook keeps the pod serving until the API server stops sending it admission requests. Set to null to remove it. Helm merges these values with the default, so to use another preStop handler, also set `preStop.sleep` to null. @schema type: [object, null] |
 | eso.webhook.livenessProbe.enabled | bool | `false` |  |
 | eso.webhook.livenessProbe.failureThreshold | int | `5` |  |
 | eso.webhook.livenessProbe.initialDelaySeconds | int | `10` |  |
@@ -370,10 +372,11 @@ A Helm chart ESO for Kubernetes
 | eso.webhook.startupProbe.initialDelaySeconds | int | `10` | Number of seconds after the container has started before the startup probe is initiated. |
 | eso.webhook.startupProbe.periodSeconds | int | `10` | How often (in seconds) to perform the startup probe. |
 | eso.webhook.strategy | object | `{}` | Set deployment strategy |
+| eso.webhook.terminationGracePeriodSeconds | int | `30` | Seconds the webhook pod has to shut down, including the preStop hook. Kubernetes rejects a preStop sleep longer than this. @schema type: [integer, null] |
 | eso.webhook.tls | object | `{"ciphers":"","curvePreferences":[],"minVersion":""}` | Webhook-specific TLS security profile overrides. When set, these override the global tls.* values for the webhook deployment. |
-| eso.webhook.tls.ciphers | string | `""` | Comma-separated list of TLS cipher suites. If empty, the global tls.ciphers is used. +docs:property |
-| eso.webhook.tls.curvePreferences | list | `[]` | Ordered list of TLS key exchange curves. If empty, the global tls.curvePreferences is used. +docs:property |
-| eso.webhook.tls.minVersion | string | `""` | Minimum TLS version supported (e.g. "1.2" or "1.3"). If empty, the global tls.minVersion is used. +docs:property |
+| eso.webhook.tls.ciphers | string | `""` | Comma-separated list of TLS cipher suites accepted by Go's tls.CipherSuites(). If empty, the global tls.ciphers is used. +docs:property |
+| eso.webhook.tls.curvePreferences | list | `[]` | List of TLS key exchange curves; Go chooses the preference order. If empty, the global tls.curvePreferences is used. +docs:property |
+| eso.webhook.tls.minVersion | string | `""` | Minimum TLS version supported ("1.2" or "1.3"). If empty, the global tls.minVersion is used. +docs:property |
 | eso.webhook.tolerations | list | `[]` |  |
 | eso.webhook.topologySpreadConstraints | list | `[]` |  |
 | prometheus.enabled | bool | `false` | Enables Prometheus Operator monitoring |
@@ -407,7 +410,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.2.6"
+    targetRevision: "0.2.7"
     chart: eso
     path: ''
 
