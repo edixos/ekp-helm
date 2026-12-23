@@ -1,6 +1,6 @@
 # kube-prometheus-stack
 
-![Version: 0.1.21](https://img.shields.io/badge/Version-0.1.21-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.95.2](https://img.shields.io/badge/AppVersion-v0.95.2-informational?style=flat-square)
+![Version: 0.1.22](https://img.shields.io/badge/Version-0.1.22-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.96.0](https://img.shields.io/badge/AppVersion-v0.96.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://prometheus-community.github.io/helm-charts | kubePrometheusStack(kube-prometheus-stack) | 96.3.1 |
+| https://prometheus-community.github.io/helm-charts | kubePrometheusStack(kube-prometheus-stack) | 96.9.4 |
 
 ## Description
 
@@ -33,6 +33,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.alertmanager.alertmanagerSpec.alertmanagerConfigNamespaceSelector | object | `{}` |  |
 | kubePrometheusStack.alertmanager.alertmanagerSpec.alertmanagerConfigSelector | object | `{}` |  |
 | kubePrometheusStack.alertmanager.alertmanagerSpec.alertmanagerConfiguration | object | `{}` |  |
+| kubePrometheusStack.alertmanager.alertmanagerSpec.autoGomemlimit | object | `{}` |  |
 | kubePrometheusStack.alertmanager.alertmanagerSpec.automountServiceAccountToken | bool | `false` |  |
 | kubePrometheusStack.alertmanager.alertmanagerSpec.clusterAdvertiseAddress | bool | `false` |  |
 | kubePrometheusStack.alertmanager.alertmanagerSpec.clusterGossipInterval | string | `""` |  |
@@ -953,6 +954,7 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.prometheus.prometheusSpec.retentionPercentage | string | `""` |  |
 | kubePrometheusStack.prometheus.prometheusSpec.retentionSize | string | `""` |  |
 | kubePrometheusStack.prometheus.prometheusSpec.routePrefix | string | `"/"` |  |
+| kubePrometheusStack.prometheus.prometheusSpec.ruleConfigMapsMinimumCount | string | `nil` |  |
 | kubePrometheusStack.prometheus.prometheusSpec.ruleNamespaceSelector | object | `{}` |  |
 | kubePrometheusStack.prometheus.prometheusSpec.ruleQueryOffset | string | `""` |  |
 | kubePrometheusStack.prometheus.prometheusSpec.ruleSelector | object | `{}` |  |
@@ -1086,6 +1088,11 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.prometheus.thanosIngress.paths | list | `[]` |  |
 | kubePrometheusStack.prometheus.thanosIngress.servicePort | int | `10901` |  |
 | kubePrometheusStack.prometheus.thanosIngress.tls | list | `[]` |  |
+| kubePrometheusStack.prometheus.thanosRoute | object | `{"main":{"additionalRules":[],"annotations":{},"apiVersion":"gateway.networking.k8s.io/v1","enabled":false,"filters":[],"hostnames":[],"httpsRedirect":false,"kind":"HTTPRoute","labels":{},"matches":[{"path":{"type":"PathPrefix","value":"/"}}],"parentRefs":[],"sessionPersistence":{},"timeouts":{}}}` | BETA: Configure Gateway API routes for the Thanos sidecar Store API. More routes can be added by adding a dictionary key like the 'main' route. Routes target the thanos-discovery Service created by prometheus.thanosService (enable that as well). kind defaults to HTTPRoute so existing HTTP/HTTPS Gateway listeners work; set kind: GRPCRoute when the parent listener is GRPC. Be aware that this is an early beta of this feature, kube-prometheus-stack does not guarantee this works and is subject to change. Being BETA this can/will change in the future without notice, do not use unless you want to take that risk [[ref]](https://gateway-api.sigs.k8s.io/reference/spec/#gateway.networking.k8s.io%2fv1alpha2) |
+| kubePrometheusStack.prometheus.thanosRoute.main.apiVersion | string | `"gateway.networking.k8s.io/v1"` | Set the route apiVersion, e.g. gateway.networking.k8s.io/v1 or gateway.networking.k8s.io/v1alpha2 |
+| kubePrometheusStack.prometheus.thanosRoute.main.enabled | bool | `false` | Enables or disables the route |
+| kubePrometheusStack.prometheus.thanosRoute.main.httpsRedirect | bool | `false` | create http route for redirect (https://gateway-api.sigs.k8s.io/guides/http-redirect-rewrite/#http-to-https-redirects) # Take care that you only enable this on the http listener of the gateway to avoid an infinite redirect. # matches, filters and additionalRules will be ignored if this is set to true. Be are |
+| kubePrometheusStack.prometheus.thanosRoute.main.kind | string | `"HTTPRoute"` | Set the route kind Valid options are GRPCRoute, HTTPRoute, TCPRoute, TLSRoute, UDPRoute |
 | kubePrometheusStack.prometheus.thanosService.annotations | object | `{}` |  |
 | kubePrometheusStack.prometheus.thanosService.clusterIP | string | `"None"` |  |
 | kubePrometheusStack.prometheus.thanosService.enabled | bool | `false` |  |
@@ -1216,14 +1223,16 @@ A Helm chart for Kubernetes
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.mutatingWebhookConfiguration.annotations | object | `{}` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.namespaceSelector | object | `{}` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.objectSelector | object | `{}` |  |
+| kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.activeDeadlineSeconds | string | `nil` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.affinity | object | `{}` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.annotations | object | `{}` |  |
+| kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.backoffLimit | string | `nil` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.enabled | bool | `true` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.image.pullPolicy | string | `"IfNotPresent"` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.image.registry | string | `"ghcr.io"` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.image.repository | string | `"jkroepke/kube-webhook-certgen"` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.image.sha | string | `""` |  |
-| kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.image.tag | string | `"1.11.2"` |  |
+| kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.image.tag | string | `"1.11.3"` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.nodeSelector."kubernetes.io/os" | string | `"linux"` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.podAnnotations | object | `{}` |  |
 | kubePrometheusStack.prometheusOperator.admissionWebhooks.patch.priorityClassName | string | `""` |  |
@@ -1531,7 +1540,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.21"
+    targetRevision: "0.1.22"
     chart: kube-prometheus-stack
     path: ''
     helm:
