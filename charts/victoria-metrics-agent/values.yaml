@@ -129,7 +129,7 @@ vmagent:
     # -- Image repository
     repository: victoriametrics/vmagent
     # -- Image tag, set to `Chart.AppVersion` by default
-    tag: ""  # rewrites Chart.AppVersion
+    tag: "" # rewrites Chart.AppVersion
     # -- Variant of the image to use.
     # e.g. enterprise, scratch
     variant: ""
