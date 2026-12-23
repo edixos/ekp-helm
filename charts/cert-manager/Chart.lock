@@ -1,12 +1,12 @@
 dependencies:
 - name: cert-manager
   repository: https://charts.jetstack.io
-  version: v1.21.3
+  version: v1.22.0
 - name: gcp-workload-identity
   repository: https://edixos.github.io/ekp-helm
   version: 0.1.1
 - name: gcp-iam-policy-members
   repository: https://edixos.github.io/ekp-helm
   version: 0.1.2
-digest: sha256:18b11603a33b8076b703a8c2899c69315f2ae73ba7cb8a142499f3bad774c127
-generated: "2026-10-28T16:29:05.423813499Z"
+digest: sha256:233d909a466fffc9927fc517d30bbb72aa235fae8b7fdddcc326e9fc9f5ed7dd
+generated: "2026-12-23T17:05:16.132930807Z"
