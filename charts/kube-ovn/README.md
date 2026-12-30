@@ -1,6 +1,6 @@
 # kube-ovn-v2
 
-![Version: 0.1.14](https://img.shields.io/badge/Version-0.1.14-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.17.4](https://img.shields.io/badge/AppVersion-1.17.4-informational?style=flat-square)
+![Version: 0.1.15](https://img.shields.io/badge/Version-0.1.15-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.17.5](https://img.shields.io/badge/AppVersion-1.17.5-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://kubeovn.github.io/kube-ovn/ | kube-ovn(kube-ovn-v2) | v1.17.4 |
+| https://kubeovn.github.io/kube-ovn/ | kube-ovn(kube-ovn-v2) | v1.17.5 |
 
 ## Maintainers
 
@@ -143,7 +143,7 @@ Helm chart for Kube-OVN
 |-----|------|---------|-------------|
 | kube-ovn.clusterDomain | string | `"cluster.local"` | Domain used by the cluster. |
 | kube-ovn.fullnameOverride | string | `""` | Full name override. |
-| kube-ovn.global | object | `{"images":{"kubeovn":{"repository":"kube-ovn","tag":"v1.17.4"}},"registry":{"address":"docker.io/kubeovn","imagePullSecrets":[]}}` | Global configuration. |
+| kube-ovn.global | object | `{"images":{"kubeovn":{"repository":"kube-ovn","tag":"v1.17.5"}},"registry":{"address":"docker.io/kubeovn","imagePullSecrets":[]}}` | Global configuration. |
 | kube-ovn.image | object | "{}" | Image configuration. |
 | kube-ovn.image.pullPolicy | string | `"IfNotPresent"` | Pull policy for all images. |
 | kube-ovn.masterNodes | list | `[]` | Comma-separated list of IPs for each master node. If not specified, fallback to auto-identifying masters based on "masterNodesLabels" |
@@ -203,7 +203,7 @@ Helm chart for Kube-OVN
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| kube-ovn.features | object | `{"ENABLE_ANP":false,"ENABLE_BIND_LOCAL_IP":true,"ENABLE_DNS_NAME_RESOLVER":false,"LS_CT_SKIP_DST_LPORT_IPS":false,"LS_DNAT_MOD_DL_DST":true,"OVSDB_CON_TIMEOUT":3,"OVSDB_INACTIVITY_TIMEOUT":10,"SET_GENEVE_TX_OFF":false,"SET_VXLAN_TX_OFF":false,"enableEncapChecksum":true,"enableExternalVpcs":false,"enableGwNftableLoadbalancerService":false,"enableGwNftableServiceClusterIp":false,"enableHardwareOffload":false,"enableHostTunnelSrc":false,"enableKeepVmIps":true,"enableLiveMigrationOptimization":true,"enableLoadbalancer":true,"enableLoadbalancerService":false,"enableMacLearningFallback":true,"enableNatGateways":true,"enableNetworkPolicies":true,"enableNmHelper":false,"enableOvnInterconnections":false,"enableOvnIpsec":false,"enableRecompute":false,"enableSecureServing":false,"enableTproxy":false,"enableTunnelNotrack":true,"enableU2OInterconnections":false}` | Features of Kube-OVN we wish to enable/disable. |
+| kube-ovn.features | object | `{"ENABLE_ANP":false,"ENABLE_BIND_LOCAL_IP":true,"ENABLE_DNS_NAME_RESOLVER":false,"LS_CT_SKIP_DST_LPORT_IPS":false,"LS_DNAT_MOD_DL_DST":true,"OVSDB_CON_TIMEOUT":3,"OVSDB_INACTIVITY_TIMEOUT":10,"SET_GENEVE_TX_OFF":false,"SET_VXLAN_TX_OFF":false,"enableEncapChecksum":true,"enableExternalVpcs":false,"enableGwNftableLoadbalancerService":false,"enableGwNftableServiceClusterIp":false,"enableHardwareOffload":false,"enableHostTunnelSrc":false,"enableKeepVmIps":true,"enableKubectlKoAgent":true,"enableLiveMigrationOptimization":true,"enableLoadbalancer":true,"enableLoadbalancerService":false,"enableMacLearningFallback":true,"enableNatGateways":true,"enableNetworkPolicies":true,"enableNmHelper":false,"enableOvnInterconnections":false,"enableOvnIpsec":false,"enableRecompute":false,"enableSecureServing":false,"enableTproxy":false,"enableTunnelNotrack":true,"enableU2OInterconnections":false}` | Features of Kube-OVN we wish to enable/disable. |
 | kube-ovn.features.enableEncapChecksum | bool | `true` | Set the outer UDP checksum on tunnel packets (ovn-encap-csum). |
 | kube-ovn.features.enableExternalVpcs | bool | `false` | Enable external VPCs |
 | kube-ovn.features.enableGwNftableLoadbalancerService | bool | `false` | Enable Kube-OVN nftable share DNAT based loadbalancer services on vpc nat gateway. Mutually exclusive with enableLoadbalancerService. |
@@ -211,6 +211,7 @@ Helm chart for Kube-OVN
 | kube-ovn.features.enableHardwareOffload | bool | `false` | Enable hardware offloads |
 | kube-ovn.features.enableHostTunnelSrc | bool | `false` | Allow a /32 address to be selected as the tunnel source (required on clouds that assign /32 to the host interface) |
 | kube-ovn.features.enableKeepVmIps | bool | `true` | Enable persistent VM IPs |
+| kube-ovn.features.enableKubectlKoAgent | bool | `true` | Enable the kubectl-ko node agent used by the kubectl-ko diagnostics commands. |
 | kube-ovn.features.enableLiveMigrationOptimization | bool | `true` | Enable optimized live migrations for VMs |
 | kube-ovn.features.enableLoadbalancer | bool | `true` | Enable Kube-OVN loadbalancers |
 | kube-ovn.features.enableLoadbalancerService | bool | `false` | Enable Kube-OVN loadbalancer services (one forwarding Pod per LoadBalancer Service). Mutually exclusive with enableGwNftableLoadbalancerService; it needs a ClusterIP data plane behind it, either enableLoadbalancer or enableGwNftableServiceClusterIp. |
@@ -299,11 +300,11 @@ Helm chart for Kube-OVN
 | kube-ovn.natGw.bgpSpeaker.image | object | "{}" | Image used by the NAT gateway sidecar. |
 | kube-ovn.natGw.bgpSpeaker.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy. |
 | kube-ovn.natGw.bgpSpeaker.image.repository | string | `"docker.io/kubeovn/kube-ovn"` | Image repository. |
-| kube-ovn.natGw.bgpSpeaker.image.tag | string | `"v1.17.4"` | Image tag. |
+| kube-ovn.natGw.bgpSpeaker.image.tag | string | `"v1.17.5"` | Image tag. |
 | kube-ovn.natGw.image | object | "{}" | Image used by the NAT gateway. |
 | kube-ovn.natGw.image.pullPolicy | string | `"IfNotPresent"` | Image pull policy. |
 | kube-ovn.natGw.image.repository | string | `"docker.io/kubeovn/vpc-nat-gateway"` | Image repository. |
-| kube-ovn.natGw.image.tag | string | `"v1.17.4"` | Image tag. |
+| kube-ovn.natGw.image.tag | string | `"v1.17.5"` | Image tag. |
 | kube-ovn.natGw.namePrefix | string | `"vpc-nat-gw"` | Prefix appended to the name of the NAT gateways when generating the Pods. If this value is changed after NAT GWs have been provisioned, every NAT gateway will need to be manually destroyed and recreated. |
 
 ### Network Policies
@@ -356,8 +357,9 @@ Helm chart for Kube-OVN
 | kube-ovn.networking.skipConntrackDstCidrs | string | `""` | Comma-separated list of destination IP CIDRs that should skip conntrack processing. |
 | kube-ovn.networking.stack | string | `"IPv4"` | Protocol(s) used by Kube-OVN to allocate IPs to pods and services. Can be either IPv4, IPv6 or Dual. |
 | kube-ovn.networking.tlsCipherSuites | list | `[]` | Go TLS cipher suite names. OVN DB server only supports suites mapped by dist/images/ovn-db-ssl-options.sh. |
-| kube-ovn.networking.tlsMaxVersion | string | `""` | Maximum TLS version for OVN NB/SB database server and kube-ovn secure-serving endpoints. Supported values: TLS10, TLS11, TLS12, TLS13. Empty uses the component default. |
-| kube-ovn.networking.tlsMinVersion | string | `""` | Minimum TLS version for OVN NB/SB database server and kube-ovn secure-serving endpoints. Supported values: TLS10, TLS11, TLS12, TLS13. Empty uses the component default. |
+| kube-ovn.networking.tlsCurvePreferences | list | `["X25519MLKEM768"]` | TLS key exchange group names. Set this to a single value to require one group, for example X25519MLKEM768. |
+| kube-ovn.networking.tlsMaxVersion | string | `"TLS13"` | Maximum TLS version for OVN NB/SB database server and kube-ovn secure-serving endpoints. Supported values: TLS10, TLS11, TLS12, TLS13. |
+| kube-ovn.networking.tlsMinVersion | string | `"TLS13"` | Minimum TLS version for OVN NB/SB database server and kube-ovn secure-serving endpoints. Supported values: TLS10, TLS11, TLS12, TLS13. |
 | kube-ovn.networking.tunnelType | string | `"geneve"` | Tunnel type can be "geneve", "vxlan" or "stt". |
 | kube-ovn.networking.vlan | object | `{"id":"100","interfaceName":"","name":"ovn-vlan","providerName":"provider"}` | Configuration if we're running on top of a VLAN. |
 
@@ -379,7 +381,7 @@ Helm chart for Kube-OVN
 | kube-ovn.ovsOvn.dpdkHybrid.image.tag | string | `""` | Tag override for this component image. Defaults to `.ovsOvn.dpdkHybrid.tag`. |
 | kube-ovn.ovsOvn.dpdkHybrid.nodeSelector | object | `{"kubernetes.io/os":"linux","ovn.kubernetes.io/ovs_dp_type":"userspace"}` | Node selector to restrict the deployment of DPDK-hybrid OVS to specific nodes. |
 | kube-ovn.ovsOvn.dpdkHybrid.resources | object | `{"limits":{"cpu":"2","ephemeral-storage":"1Gi","hugepages-2Mi":"1Gi","memory":"1000Mi"},"requests":{"cpu":"200m","memory":"200Mi"}}` | ovs-ovn resource limits & requests when DPDK-hybrid is enabled. ref: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/ |
-| kube-ovn.ovsOvn.dpdkHybrid.tag | string | `"v1.17.4-dpdk"` | DPDK image tag. |
+| kube-ovn.ovsOvn.dpdkHybrid.tag | string | `"v1.17.5-dpdk"` | DPDK image tag. |
 | kube-ovn.ovsOvn.extraEnv | list | `[]` | Extra environment variables to be added to ovs-ovn pods. |
 | kube-ovn.ovsOvn.image | object | `{"pullPolicy":"","registry":"","repository":"","tag":""}` | Override image settings for ovs-ovn. Empty fields fall back to the global kube-ovn image. |
 | kube-ovn.ovsOvn.image.pullPolicy | string | `""` | Pull policy override for this component image. Defaults to `.image.pullPolicy`. |
@@ -531,7 +533,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.14"
+    targetRevision: "0.1.15"
     chart: kube-ovn-v2
     path: ''
     helm:

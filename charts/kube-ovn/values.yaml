@@ -69,7 +69,7 @@ kube-ovn:
     images:
       kubeovn:
         repository: kube-ovn
-        tag: v1.17.4
+        tag: v1.17.5
 
   # -- Image configuration.
   # @section -- Global parameters
@@ -201,15 +201,19 @@ kube-ovn:
     # -- Deploy the CNI with SSL encryption in between components.
     # @section -- Network parameters of the CNI
     enableSsl: false
-    # -- Minimum TLS version for OVN NB/SB database server and kube-ovn secure-serving endpoints. Supported values: TLS10, TLS11, TLS12, TLS13. Empty uses the component default.
+    # -- Minimum TLS version for OVN NB/SB database server and kube-ovn secure-serving endpoints. Supported values: TLS10, TLS11, TLS12, TLS13.
     # @section -- Network parameters of the CNI
-    tlsMinVersion: ""
-    # -- Maximum TLS version for OVN NB/SB database server and kube-ovn secure-serving endpoints. Supported values: TLS10, TLS11, TLS12, TLS13. Empty uses the component default.
+    tlsMinVersion: TLS13
+    # -- Maximum TLS version for OVN NB/SB database server and kube-ovn secure-serving endpoints. Supported values: TLS10, TLS11, TLS12, TLS13.
     # @section -- Network parameters of the CNI
-    tlsMaxVersion: ""
+    tlsMaxVersion: TLS13
     # -- Go TLS cipher suite names. OVN DB server only supports suites mapped by dist/images/ovn-db-ssl-options.sh.
     # @section -- Network parameters of the CNI
     tlsCipherSuites: []
+    # -- TLS key exchange group names. Set this to a single value to require one group, for example X25519MLKEM768.
+    # @section -- Network parameters of the CNI
+    tlsCurvePreferences:
+      - X25519MLKEM768
     # -- How often kube-ovn-controller checks kube-ovn-tls for renewal. Set to 0 to disable.
     # @section -- Network parameters of the CNI
     kubeOvnTlsRotationInterval: "8760h"
@@ -338,6 +342,9 @@ kube-ovn:
     # -- Enable NOTRACK for overlay tunnel traffic to avoid connection tracking overhead
     # @section -- Opt-in/out Features
     enableTunnelNotrack: true
+    # -- Enable the kubectl-ko node agent used by the kubectl-ko diagnostics commands.
+    # @section -- Opt-in/out Features
+    enableKubectlKoAgent: true
 
     ENABLE_BIND_LOCAL_IP: true
     LS_DNAT_MOD_DL_DST: true
@@ -529,7 +536,7 @@ kube-ovn:
       repository: docker.io/kubeovn/vpc-nat-gateway
       # -- Image tag.
       # @section -- NAT gateways configuration
-      tag: v1.17.4
+      tag: v1.17.5
       # -- Image pull policy.
       # @section -- NAT gateways configuration
       pullPolicy: IfNotPresent
@@ -546,7 +553,7 @@ kube-ovn:
         repository: docker.io/kubeovn/kube-ovn
         # -- Image tag.
         # @section -- NAT gateways configuration
-        tag: v1.17.4
+        tag: v1.17.5
         # -- Image pull policy.
         # @section -- NAT gateways configuration
         pullPolicy: IfNotPresent
@@ -745,7 +752,7 @@ kube-ovn:
         pullPolicy: ""
       # -- DPDK image tag.
       # @section -- OVS/OVN daemons configuration
-      tag: v1.17.4-dpdk
+      tag: v1.17.5-dpdk
       # -- Affinity for the ovs-ovn-dpdk DaemonSet.
       # @section -- OVS/OVN daemons configuration
       affinity: {}
