@@ -1,6 +1,6 @@
 # cert-manager
 
-![Version: 0.1.11](https://img.shields.io/badge/Version-0.1.11-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.21.3](https://img.shields.io/badge/AppVersion-v1.21.3-informational?style=flat-square)
+![Version: 0.1.12](https://img.shields.io/badge/Version-0.1.12-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v1.22.0](https://img.shields.io/badge/AppVersion-v1.22.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://charts.jetstack.io | certmanager(cert-manager) | v1.21.3 |
+| https://charts.jetstack.io | certmanager(cert-manager) | v1.22.0 |
 | https://edixos.github.io/ekp-helm | iamPolicyMembers(gcp-iam-policy-members) | 0.1.2 |
 | https://edixos.github.io/ekp-helm | workloadIdentity(gcp-workload-identity) | 0.1.1 |
 
@@ -93,6 +93,7 @@ A Helm chart for cert-manager
 | certmanager.enableCertificateOwnerRef | bool | `false` |  |
 | certmanager.enableServiceLinks | bool | `false` |  |
 | certmanager.enabled | bool | `true` |  |
+| certmanager.externalIssuers.vault | bool | `false` |  |
 | certmanager.extraArgs | list | `[]` |  |
 | certmanager.extraContainers | list | `[]` |  |
 | certmanager.extraEnv | list | `[]` |  |
@@ -203,6 +204,7 @@ A Helm chart for cert-manager
 | certmanager.strategy | object | `{}` |  |
 | certmanager.tolerations | list | `[]` |  |
 | certmanager.topologySpreadConstraints | list | `[]` |  |
+| certmanager.vault-issuer | object | `{}` |  |
 | certmanager.volumeMounts | list | `[]` |  |
 | certmanager.volumes | list | `[]` |  |
 | certmanager.webhook.affinity | object | `{}` |  |
@@ -320,7 +322,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.11"
+    targetRevision: "0.1.12"
     chart: cert-manager
     path: ''
     helm:
