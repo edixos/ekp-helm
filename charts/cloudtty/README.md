@@ -1,6 +1,6 @@
 # cloudtty
 
-![Version: 0.1.3](https://img.shields.io/badge/Version-0.1.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.8.10](https://img.shields.io/badge/AppVersion-0.8.10-informational?style=flat-square)
+![Version: 0.1.4](https://img.shields.io/badge/Version-0.1.4-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.9.0](https://img.shields.io/badge/AppVersion-0.9.0-informational?style=flat-square)
 
 ## Prerequisites
 
@@ -11,7 +11,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://cloudtty.github.io/cloudtty | cloudtty(cloudtty) | 0.8.10 |
+| https://cloudtty.github.io/cloudtty | cloudtty(cloudtty) | 0.9.0 |
 
 ## Maintainers
 
@@ -30,17 +30,20 @@ A Helm chart for Kubernetes
 | cloudtty.affinity | object | `{}` |  |
 | cloudtty.cloudshell.image.registry | string | `"ghcr.io"` |  |
 | cloudtty.cloudshell.image.repository | string | `"cloudtty/cloudshell"` |  |
-| cloudtty.cloudshell.image.tag | string | `"v0.8.10"` |  |
+| cloudtty.cloudshell.image.tag | string | `"v0.9.0"` |  |
 | cloudtty.cloudshell.nodeSelector | object | `{}` |  |
 | cloudtty.cloudshell.resources | object | `{}` |  |
 | cloudtty.coreWorkerLimit | int | `5` |  |
+| cloudtty.gatewayAPI.gatewayName | string | `""` |  |
+| cloudtty.gatewayAPI.gatewayNamespace | string | `""` |  |
+| cloudtty.gatewayAPI.sectionName | string | `""` |  |
 | cloudtty.global.imagePullSecrets | list | `[]` |  |
 | cloudtty.global.imageRegistry | string | `""` |  |
 | cloudtty.image.pullPolicy | string | `"IfNotPresent"` |  |
 | cloudtty.image.pullSecrets | list | `[]` |  |
 | cloudtty.image.registry | string | `"ghcr.io"` |  |
 | cloudtty.image.repository | string | `"cloudtty/cloudshell-operator"` |  |
-| cloudtty.image.tag | string | `"v0.8.10"` |  |
+| cloudtty.image.tag | string | `"v0.9.0"` |  |
 | cloudtty.installCRDs | bool | `true` |  |
 | cloudtty.labels | object | `{}` |  |
 | cloudtty.livenessProbe.enabled | bool | `false` |  |
@@ -81,7 +84,7 @@ spec:
 
   source:
     repoURL: "https://edixos.github.io/ekp-helm"
-    targetRevision: "0.1.3"
+    targetRevision: "0.1.4"
     chart: cloudtty
     path: ''
     helm:

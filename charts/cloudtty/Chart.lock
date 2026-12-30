@@ -1,6 +1,6 @@
 dependencies:
 - name: cloudtty
   repository: https://cloudtty.github.io/cloudtty
-  version: 0.8.10
-digest: sha256:f87cc5009ad30aded95ca2a44fc2fe2bc88b7168f87d56aa0422c7e299647a8d
-generated: "2026-09-30T16:19:35.125920532Z"
+  version: 0.9.0
+digest: sha256:4b25646d2b3ad1c22295d9279a5d65d0cf93fff6cf6c06c43a80d1ae1403eb81
+generated: "2026-12-30T20:53:42.736688647Z"
